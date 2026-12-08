@@ -1,0 +1,28 @@
+{title: Leise rieselt der Schnee}
+{artist: Text und Melodie: Eduard Ebel}
+{tempo: 108}
+{time: 3/4}
+{key: D}
+{strum: D-D-D-}
+{bars: 4}
+
+{start_of_verse}
+[D]Leise rieselt der [A]Schnee,
+[A]still und starr ruht der [D]See,
+[D:3]weihnachtlich [G:3]glänzet der [D:6]Wald:
+[A]Freue dich, Christkind kommt [D]bald!
+{end_of_verse}
+
+{start_of_verse}
+[D]In den Herzen ist's [A]warm,
+[A]still schweigt Kummer und [D]Harm,
+[D:3]Sorge des [G:3]Lebens ver[D:6]hallt:
+[A]Freue dich, Christkind kommt [D]bald!
+{end_of_verse}
+
+{start_of_verse}
+[D]Bald ist heilige [A]Nacht,
+[A]Chor der Engel er[D]wacht,
+[D:3]hört nur, wie [G:3]lieblich es [D:6]schallt:
+[A]Freue dich, Christkind kommt [D]bald!
+{end_of_verse}

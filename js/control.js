@@ -14,9 +14,10 @@
   let LIB = LS.get('lib', null);        // [{ id, src }]
   let EVENTS = LS.get('events', null);  // [{ id, name, date, items: [songId] }]
   if (!Array.isArray(LIB) || !LIB.length) {
-    const old = LS.get('songs', null) || [BT.EXAMPLE_SONG];   // Daten der ersten Version übernehmen
+    // Daten der ersten Version übernehmen – beim allerersten Start: Beispiel + mitgelieferte Lieder
+    const old = LS.get('songs', null) || [BT.EXAMPLE_SONG, ...(window.BT_LIEDER || [])];
     LIB = old.map(src => ({ id: uid(), src }));
-    if (!Array.isArray(EVENTS) || !EVENTS.length) EVENTS = [{ id: uid(), name: 'Meine Veranstaltung', date: '', items: LIB.map(x => x.id) }];
+    if (!Array.isArray(EVENTS) || !EVENTS.length) EVENTS = [{ id: uid(), name: 'Meine Veranstaltung', date: '', items: LS.get('songs', null) ? LIB.map(x => x.id) : [LIB[0].id] }];
   }
   if (!Array.isArray(EVENTS) || !EVENTS.length) EVENTS = [{ id: uid(), name: 'Meine Veranstaltung', date: '', items: [] }];
   const libGet = id => LIB.find(x => x.id === id);
@@ -523,14 +524,14 @@
     list.forEach(f => {
       const r = new FileReader();
       r.onload = () => {
-        let txt = BT.convertChordsOverLyrics(String(r.result));
+        let txt = BT.convertChordsOverLyrics(BT.decodeText(r.result));
         if (!/\{\s*(title|t)\s*:/i.test(txt)) txt = `{title: ${f.name.replace(/\.[^.]+$/, '')}}\n` + txt;
         const x = { id: uid(), src: txt };
         LIB.push(x);
         if (!firstId) firstId = x.id;
         if (--left === 0) { saveLib(); showTab('lib'); loadSong(firstId); }
       };
-      r.readAsText(f, 'utf-8');
+      r.readAsArrayBuffer(f);
     });
   }
   $('#fileIn').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
@@ -539,6 +540,16 @@
   left.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); left.classList.add('drop'); });
   left.addEventListener('dragleave', () => left.classList.remove('drop'));
   left.addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); left.classList.remove('drop'); addFiles(e.dataTransfer.files); });
+
+  $('#btnBundled').onclick = () => {
+    const have = new Set(LIB.map(x => BT.songTitle(x.src).toLowerCase()));
+    const add = (window.BT_LIEDER || []).filter(src => !have.has(BT.songTitle(src).toLowerCase()));
+    if (!add.length) { alert('Alle mitgelieferten Lieder sind schon im Liederbuch.'); return; }
+    for (const src of add) LIB.push({ id: uid(), src });
+    saveLib();
+    renderLibrary();
+    alert(`${add.length} Lieder ins Liederbuch übernommen.`);
+  };
 
   /* ---------- Sicherung ---------- */
   $('#btnBackup').onclick = () => {
@@ -552,7 +563,7 @@
     const r = new FileReader();
     r.onload = () => {
       let d;
-      try { d = JSON.parse(String(r.result)); } catch (err) { alert('Die Datei ist keine gültige Sicherung.'); return; }
+      try { d = JSON.parse(BT.decodeText(r.result)); } catch (err) { alert('Die Datei ist keine gültige Sicherung.'); return; }
       if (!d || d.app !== 'SingSchmiede' || !Array.isArray(d.lib)) { alert('Die Datei ist keine SingSchmiede-Sicherung.'); return; }
       let nS = 0, nE = 0;
       for (const x of d.lib) {
@@ -577,7 +588,7 @@
       loadSong(S.songId);
       alert(`Sicherung eingelesen: ${nS} Lieder, ${nE} Veranstaltungen.`);
     };
-    r.readAsText(f, 'utf-8');
+    r.readAsArrayBuffer(f);
   };
 
   /* ---------- Pausenbildschirm ---------- */

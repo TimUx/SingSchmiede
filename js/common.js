@@ -124,8 +124,23 @@
     return 'part';
   }
 
+  // Text vereinheitlichen: BOM weg, Umlaute als ein Zeichen (NFC) – sonst verrutschen
+  // Akkordpositionen und das Mitlauf-Highlighting bei zerlegten Umlauten (u + ¨).
+  function cleanText(src) {
+    return String(src || '').replace(/^\uFEFF/, '').normalize('NFC');
+  }
+
+  // Datei-Inhalt (ArrayBuffer) als Text lesen: UTF-8, sonst Windows-1252 (ältere Windows-Editoren).
+  function decodeText(buf) {
+    const bytes = new Uint8Array(buf);
+    if (bytes[0] === 0xFF && bytes[1] === 0xFE) return cleanText(new TextDecoder('utf-16le').decode(bytes));
+    if (bytes[0] === 0xFE && bytes[1] === 0xFF) return cleanText(new TextDecoder('utf-16be').decode(bytes));
+    try { return cleanText(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); }
+    catch (e) { return cleanText(new TextDecoder('windows-1252').decode(bytes)); }
+  }
+
   function parseSong(src) {
-    src = String(src || '');
+    src = cleanText(src);
     const song = {
       title: 'Ohne Titel', artist: '', bpm: 100, bpb: 4, time: '4/4', capo: 0, key: '', strum: '',
       german: /\[H/.test(src) || /\{\s*notation\s*:\s*(de|deutsch|german)/i.test(src),
@@ -301,7 +316,7 @@
     return toks.length > 0 && toks.every(isChordName);
   }
   function convertChordsOverLyrics(src) {
-    const lines = String(src).replace(/\r/g, '').replace(/\[\/?ch\]/g, '').replace(/\[\/?tab\]/g, '')
+    const lines = cleanText(src).replace(/\r/g, '').replace(/\[\/?ch\]/g, '').replace(/\[\/?tab\]/g, '')
       .split('\n').map(l => l.replace(/\t/g, '    '));
     if (!lines.some(isChordLine)) return lines.join('\n');
     const out = [];
@@ -473,6 +488,7 @@ und [C]steigt mit in die [D]Flammen.
 `;
 
   global.BT = {
+    cleanText, decodeText,
     mod, esc, parseChord, isChordName, transposeChord, chordShape, chordSVG, chordDiagram,
     parseSong, charPosAt, transposeSong, beatNow, lineIndexAt, sectionIndexAt, chordIndexAt,
     fmtTime, songTitle, songArtist, adventCandles, convertChordsOverLyrics, EXAMPLE_SONG, TEMPLATE_SONG

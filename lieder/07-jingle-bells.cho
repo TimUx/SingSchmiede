@@ -1,0 +1,42 @@
+{title: Jingle Bells}
+{artist: Text und Melodie: James Lord Pierpont (1857)}
+{tempo: 120}
+{time: 4/4}
+{key: G}
+{strum: D-DU-UDU}
+{bars: 2}
+
+{start_of_verse}
+[G]Dashing through the snow
+in a [C]one-horse open sleigh,
+[Am]o'er the fields we [D]go,
+[D7]laughing all the [G]way;
+[G]bells on bob tail ring,
+making [C]spirits bright,
+what [Am]fun it is to [D]ride and sing
+a [D7]sleighing song to[G]night!
+{end_of_verse}
+
+{start_of_chorus}
+[G]Jingle bells, jingle bells,
+jingle all the way!
+[C]Oh, what fun it [G]is to ride
+in a [A7]one-horse open [D7]sleigh, hey!
+[G]Jingle bells, jingle bells,
+jingle all the way!
+[C]Oh, what fun it [G]is to ride
+in a [D7]one-horse open [G]sleigh!
+{end_of_chorus}
+
+{start_of_verse}
+[G]A day or two ago
+I [C]thought I'd take a ride,
+and [Am]soon Miss Fanny [D]Bright
+was [D7]seated by my [G]side;
+the [G]horse was lean and lank,
+mis[C]fortune seemed his lot,
+he [Am]got into a [D]drifted bank,
+and [D7]we, we got up[G]sot.
+{end_of_verse}
+
+{chorus}

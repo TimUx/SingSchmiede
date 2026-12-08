@@ -43,6 +43,29 @@ kompletter Text mit Akkorden (mitscrollend) und Ablaufleiste des Songs.
 - **N / P** (oder MIDI) springt zum nächsten / vorigen Lied im Programm.
 - Am Liedende zeigt der Beamer **„Als Nächstes: …“**, der Gitarrenmonitor ebenfalls.
 
+## Mitgelieferte Lieder
+
+Im Ordner [`lieder/`](lieder/) liegen gemeinfreie Advents- und Weihnachtslieder (Texter und Komponisten
+seit über 70 Jahren verstorben). Beim ersten Start landen sie automatisch im Liederbuch, später holt
+**Liederbuch → 🎄 Mitgelieferte Lieder** fehlende wieder hinein.
+
+Alle Jahre wieder · Leise rieselt der Schnee · Schneeflöckchen, Weißröckchen · Lasst uns froh und munter sein ·
+Kling, Glöckchen, klingelingeling · Jingle Bells (englisch) · O Tannenbaum · Süßer die Glocken nie klingen ·
+Fröhliche Weihnacht überall · Macht hoch die Tür · Tochter Zion · Es ist ein Ros entsprungen · Kommet, ihr Hirten ·
+Ihr Kinderlein, kommet · O du fröhliche · Stille Nacht, heilige Nacht
+
+> **Akkorde, Tempo und Zeilenlängen sind ein Vorschlag** (Gitarre in D bzw. G). Vor dem ersten Einsatz
+> mit dem Gitarristen einmal durchspielen und im Editor anpassen – Tonart notfalls per *Transponieren*.
+
+Nach Änderungen an `lieder/*.cho` die eingebaute Liste neu erzeugen: `python3 tools/lieder-bundle.py`
+
+### Geschützte Lieder (z. B. Rolf Zuckowski)
+
+Die GEMA-Lizenz einer Veranstaltung erlaubt das **Aufführen**, aber nicht das Veröffentlichen der Liedtexte.
+Geschützte Texte deshalb nur lokal im Ordner `lieder-privat/` ablegen – er ist per `.gitignore` vom Repo
+ausgeschlossen – und in der App über **Dateien laden** ins Liederbuch holen. Für die Projektion der Texte
+auf eine Leinwand beim Verlag bzw. über die üblichen Liedtext-Lizenzen klären, was nötig ist.
+
 ## Pausenbildschirm
 
 Mit **W** (oder dem Button / MIDI) erscheint auf dem Beamer statt des Textes ein Pausenbild:

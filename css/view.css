@@ -47,6 +47,8 @@ body.preview .fs-hint { display: none; }
   --p: 0%;
   background: linear-gradient(90deg, #ffd23f var(--p), #ffffff var(--p));
   -webkit-background-clip: text; background-clip: text; color: transparent;
+  /* Hintergrund über die normale Schrifthöhe hinaus ziehen, damit Ä/Ö/Ü-Punkte nicht abgeschnitten werden */
+  padding: .25em 0 .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 .instr { color: #6b7280; letter-spacing: .35em; }
 .ibar { width: 30vw; height: .7vh; background: #222; margin: 2.5vh auto 0; border-radius: 1vh; overflow: hidden; }
