@@ -6,18 +6,40 @@
 
   const LS = {
     get(k, d) { try { const v = localStorage.getItem('bt.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem('bt.' + k, JSON.stringify(v)); } catch (e) { /* voll / gesperrt */ } }
+    set(k, v) { try { localStorage.setItem('bt.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
 
+  /* ---------- Daten: Liederbuch + Veranstaltungen ---------- */
+  const uid = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  let LIB = LS.get('lib', null);        // [{ id, src }]
+  let EVENTS = LS.get('events', null);  // [{ id, name, date, items: [songId] }]
+  if (!Array.isArray(LIB) || !LIB.length) {
+    const old = LS.get('songs', null) || [BT.EXAMPLE_SONG];   // Daten der ersten Version übernehmen
+    LIB = old.map(src => ({ id: uid(), src }));
+    if (!Array.isArray(EVENTS) || !EVENTS.length) EVENTS = [{ id: uid(), name: 'Meine Veranstaltung', date: '', items: LIB.map(x => x.id) }];
+  }
+  if (!Array.isArray(EVENTS) || !EVENTS.length) EVENTS = [{ id: uid(), name: 'Meine Veranstaltung', date: '', items: [] }];
+  const libGet = id => LIB.find(x => x.id === id);
+  function cleanEvents() {
+    for (const ev of EVENTS) ev.items = ev.items.filter(id => libGet(id));
+  }
+  cleanEvents();
+  const saveLib = () => LS.set('lib', LIB);
+  const saveEvents = () => LS.set('events', EVENTS);
+  const PAUSE_DEFAULT = { theme: 'advent', candles: 'auto', message: 'Gleich geht\'s weiter …', showProgram: true, logo: null };
+  const pauseCfg = Object.assign({}, PAUSE_DEFAULT, LS.get('pause', {}));
+  const savePause = () => LS.set('pause', pauseCfg);
+
+  const lastCur = LS.get('cur', {});
   const S = {
-    songs: LS.get('songs', null) || [BT.EXAMPLE_SONG],
-    cur: LS.get('cur', 0),
+    eventId: EVENTS.some(e => e.id === LS.get('eventId')) ? LS.get('eventId') : EVENTS[0].id,
+    songId: null, plPos: typeof lastCur.plPos === 'number' ? lastCur.plPos : -1,
     base: null, song: null, transpose: 0,
     bpm: 100, playing: false, anchorBeat: 0, anchorTime: Date.now(), countInUntil: null,
     loopSec: -1,
-    opts: Object.assign({ countIn: true, click: false }, LS.get('opts', {}), { loop: false, blackout: false })
+    opts: Object.assign({ countIn: true, click: false }, LS.get('opts', {}), { loop: false, blackout: false, pauseScreen: false })
   };
-  const saveSongs = () => LS.set('songs', S.songs);
+  const curEvent = () => EVENTS.find(e => e.id === S.eventId) || EVENTS[0];
   const saveOpts = () => LS.set('opts', { countIn: S.opts.countIn, click: S.opts.click });
 
   /* ---------- Verteilung an Anzeigen ---------- */
@@ -35,12 +57,27 @@
       type: 'state',
       state: {
         playing: S.playing, anchorBeat: S.anchorBeat, anchorTime: S.anchorTime, bpm: S.bpm,
-        countInUntil: S.countInUntil, blackout: S.opts.blackout, loop: S.opts.loop, transpose: S.transpose
+        countInUntil: S.countInUntil, blackout: S.opts.blackout, loop: S.opts.loop, transpose: S.transpose,
+        pauseScreen: S.opts.pauseScreen
       }
     };
   }
   function broadcast() { post(stateMsg()); resetClick(); updateUI(); }
   function sendSong() { post({ type: 'song', song: S.song }); }
+  function eventMsg() {
+    const ev = curEvent();
+    return {
+      type: 'event',
+      event: {
+        name: ev.name, date: ev.date, pos: S.plPos,
+        items: ev.items.map(id => { const x = libGet(id); return { title: BT.songTitle(x.src), artist: BT.songArtist(x.src) }; }),
+        pause: Object.assign({}, pauseCfg, {
+          candles: pauseCfg.candles === 'auto' ? BT.adventCandles(ev.date) : +pauseCfg.candles
+        })
+      }
+    };
+  }
+  function sendEvent() { post(eventMsg()); }
 
   window.addEventListener('message', e => {
     const m = e.data || {};
@@ -50,6 +87,7 @@
       targets.add(e.source);
       if (!known || m.type === 'hello') {
         e.source.postMessage({ type: 'song', song: S.song }, '*');
+        e.source.postMessage(eventMsg(), '*');
         e.source.postMessage(stateMsg(), '*');
       }
     } else if (m.type === 'key') {
@@ -58,23 +96,30 @@
   });
 
   /* ---------- Song laden ---------- */
-  function loadSong(i, keepPos) {
-    S.cur = Math.max(0, Math.min(i, S.songs.length - 1));
-    LS.set('cur', S.cur);
+  // plPos: Position im Programm (-1 = Lied direkt aus dem Liederbuch)
+  function loadSong(id, keepPos, plPos) {
+    const item = libGet(id) || LIB[0];
+    S.songId = item.id;
+    if (plPos !== undefined) S.plPos = plPos;
+    const items = curEvent().items;
+    if (items[S.plPos] !== S.songId) S.plPos = items.indexOf(S.songId);
+    LS.set('cur', { songId: S.songId, plPos: S.plPos });
     const prevBeat = beat();
-    S.base = BT.parseSong(S.songs[S.cur] || '');
+    S.base = BT.parseSong(item.src || '');
     if (!keepPos) {
       S.transpose = 0; S.bpm = S.base.bpm; S.playing = false;
       S.anchorBeat = 0; S.countInUntil = null; S.opts.loop = false;
-      $('#editor').value = S.songs[S.cur] || '';
+      $('#editor').value = item.src || '';
     } else {
       S.anchorBeat = Math.min(prevBeat, S.base.totalBeats);
     }
     S.anchorTime = Date.now();
     S.song = BT.transposeSong(S.base, S.transpose);
     sendSong();
+    sendEvent();
     broadcast();
-    renderSetlist();
+    renderProgram();
+    renderLibrary();
     renderSections();
     updateParseInfo();
   }
@@ -174,8 +219,9 @@
     blackout() { S.opts.blackout = !S.opts.blackout; broadcast(); },
     countIn() { S.opts.countIn = !S.opts.countIn; saveOpts(); updateUI(); },
     click() { S.opts.click = !S.opts.click; if (S.opts.click) ensureAudio(); saveOpts(); resetClick(); updateUI(); },
-    nextSong() { if (S.cur < S.songs.length - 1) loadSong(S.cur + 1); },
-    prevSong() { if (S.cur > 0) loadSong(S.cur - 1); },
+    nextSong() { const it = curEvent().items, i = S.plPos + 1; if (i < it.length) loadSong(it[i], false, i); },
+    prevSong() { const it = curEvent().items, i = S.plPos - 1; if (i >= 0 && it[i]) loadSong(it[i], false, i); },
+    pauseScreen() { S.opts.pauseScreen = !S.opts.pauseScreen; broadcast(); },
     section(n) { const s = S.song.sections[n]; if (s) setPos(s.start); }
   };
   const ACTIONS = [
@@ -183,7 +229,7 @@
     ['restartLine', 'Zeile neu'], ['nextSection', 'Nächster Abschnitt'], ['prevSection', 'Abschnitt zurück'],
     ['songStart', 'Zum Anfang'], ['tempoUp', 'Tempo +1'], ['tempoDown', 'Tempo −1'], ['tap', 'Tap-Tempo'],
     ['loop', 'Abschnitt wiederholen'], ['blackout', 'Beamer schwarz'], ['countIn', 'Einzählen an/aus'],
-    ['click', 'Klick an/aus'], ['nextSong', 'Nächster Song'], ['prevSong', 'Vorheriger Song']
+    ['click', 'Klick an/aus'], ['pauseScreen', 'Pausenbild an/aus'], ['nextSong', 'Nächstes Lied'], ['prevSong', 'Voriges Lied']
   ];
   function doAction(name) {
     if (!S.song) return;
@@ -277,6 +323,8 @@
     $('#optLoop').checked = S.opts.loop;
     $('#optBlack').checked = S.opts.blackout;
     document.body.classList.toggle('blackout', S.opts.blackout);
+    $('#btnPause').classList.toggle('on', S.opts.pauseScreen);
+    $('#btnPause').innerHTML = (S.opts.pauseScreen ? '☕ Pausenbild ausblenden' : '☕ Pausenbild zeigen') + ' <kbd>W</kbd>';
     $('#songTitle').textContent = S.song.title;
     const meta = [S.song.artist, S.song.key && 'Tonart ' + S.song.key, S.song.time, S.song.capo ? 'Capo ' + S.song.capo : '']
       .filter(Boolean).join(' · ');
@@ -289,12 +337,6 @@
     ).join('');
   }
 
-  function renderSetlist() {
-    $('#setlist').innerHTML = S.songs.map((src, i) =>
-      `<li data-i="${i}" class="${i === S.cur ? 'on' : ''}">${esc(BT.songTitle(src))}</li>`
-    ).join('');
-  }
-
   function updateParseInfo() {
     const s = S.base;
     $('#parseInfo').textContent =
@@ -302,60 +344,283 @@
       (s.warnings.length ? ' · ⚠ ' + s.warnings.join(', ') : '');
   }
 
-  /* ---------- Setlist / Editor ---------- */
-  $('#setlist').addEventListener('click', e => {
-    const li = e.target.closest('li');
-    if (li) loadSong(+li.dataset.i);
-  });
-  $('#btnNew').onclick = () => { S.songs.push(BT.TEMPLATE_SONG); saveSongs(); loadSong(S.songs.length - 1); $('#editor').focus(); };
-  $('#btnDel').onclick = () => {
-    if (!confirm(`„${BT.songTitle(S.songs[S.cur])}“ aus der Setlist löschen?`)) return;
-    S.songs.splice(S.cur, 1);
-    if (!S.songs.length) S.songs.push(BT.EXAMPLE_SONG);
-    saveSongs();
-    loadSong(Math.min(S.cur, S.songs.length - 1));
-  };
-  function move(d) {
-    const j = S.cur + d;
-    if (j < 0 || j >= S.songs.length) return;
-    [S.songs[S.cur], S.songs[j]] = [S.songs[j], S.songs[S.cur]];
-    S.cur = j;
-    LS.set('cur', j);
-    saveSongs();
-    renderSetlist();
-  }
-  $('#btnUp').onclick = () => move(-1);
-  $('#btnDown').onclick = () => move(1);
-  $('#btnExport').onclick = () => {
-    const blob = new Blob([S.songs[S.cur]], { type: 'text/plain;charset=utf-8' });
+  /* ---------- Hilfen ---------- */
+  function download(name, text, type) {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = BT.songTitle(S.songs[S.cur]).replace(/[\\/:*?"<>|]+/g, '_') + '.cho';
+    a.href = URL.createObjectURL(new Blob([text], { type: (type || 'text/plain') + ';charset=utf-8' }));
+    a.download = name.replace(/[\\/:*?"<>|]+/g, '_');
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const fmtDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? `${m[3]}.${m[2]}.${m[1]}` : ''; };
+  const lenCache = new Map();
+  function songLen(src) {
+    if (!lenCache.has(src)) { const p = BT.parseSong(src); lenCache.set(src, p.totalBeats * 60 / (p.bpm || 100)); }
+    return lenCache.get(src);
+  }
+  function saveCur() { LS.set('cur', { songId: S.songId, plPos: S.plPos }); }
+
+  /* ---------- Tabs ---------- */
+  function showTab(t) {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+    $('#tabProg').hidden = t !== 'prog';
+    $('#tabLib').hidden = t !== 'lib';
+    if (t === 'lib') renderLibrary();
+  }
+  $('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
+
+  /* ---------- Veranstaltungen & Programm ---------- */
+  function renderEvents() {
+    $('#evSel').innerHTML = EVENTS.map(e =>
+      `<option value="${e.id}">${esc(e.name || 'Ohne Namen')}${e.date ? ' · ' + fmtDate(e.date) : ''}</option>`).join('');
+    $('#evSel').value = S.eventId;
+    const ev = curEvent();
+    if (document.activeElement !== $('#evName')) $('#evName').value = ev.name || '';
+    if (document.activeElement !== $('#evDate')) $('#evDate').value = ev.date || '';
+  }
+  function renderProgram() {
+    const ev = curEvent();
+    renderEvents();
+    let total = 0;
+    $('#progList').innerHTML = ev.items.map((id, i) => {
+      const x = libGet(id);
+      total += songLen(x.src);
+      return `<li draggable="true" data-i="${i}" class="${i === S.plPos ? 'on' : ''}">` +
+        `<span class="t">${esc(BT.songTitle(x.src))}</span>` +
+        `<button class="x" data-rm="${i}" title="Aus dem Programm entfernen">✕</button></li>`;
+    }).join('') || '<li class="empty">Noch keine Lieder – im Liederbuch mit + hinzufügen.</li>';
+    $('#progInfo').textContent = ev.items.length ? `${ev.items.length} Lieder · ca. ${Math.max(1, Math.round(total / 60))} Minuten Musik` : '';
+    renderPauseCfg();
+  }
+  function programChanged() { saveEvents(); saveCur(); renderProgram(); renderLibrary(); sendEvent(); }
+
+  $('#progList').addEventListener('click', e => {
+    const ev = curEvent();
+    const rm = e.target.closest('[data-rm]');
+    if (rm) {
+      const i = +rm.dataset.rm;
+      ev.items.splice(i, 1);
+      if (S.plPos === i) S.plPos = -1; else if (S.plPos > i) S.plPos--;
+      return programChanged();
+    }
+    const li = e.target.closest('li[data-i]');
+    if (li) loadSong(ev.items[+li.dataset.i], false, +li.dataset.i);
+  });
+  let dragFrom = null;
+  const progLis = () => document.querySelectorAll('#progList li');
+  $('#progList').addEventListener('dragstart', e => {
+    const li = e.target.closest('li[data-i]');
+    if (!li) return;
+    dragFrom = +li.dataset.i;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', 'programm');
+    li.classList.add('dragging');
+  });
+  $('#progList').addEventListener('dragend', () => { dragFrom = null; progLis().forEach(l => l.classList.remove('dragging', 'dropTarget')); });
+  $('#progList').addEventListener('dragover', e => {
+    if (dragFrom == null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const li = e.target.closest('li[data-i]');
+    progLis().forEach(l => l.classList.toggle('dropTarget', l === li));
+  });
+  $('#progList').addEventListener('drop', e => {
+    if (dragFrom == null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const ev = curEvent(), li = e.target.closest('li[data-i]');
+    const from = dragFrom, to = li ? +li.dataset.i : ev.items.length - 1;
+    dragFrom = null;
+    if (from === to) return renderProgram();
+    const [m] = ev.items.splice(from, 1);
+    ev.items.splice(to, 0, m);
+    if (S.plPos === from) S.plPos = to;
+    else if (from < S.plPos && to >= S.plPos) S.plPos--;
+    else if (from > S.plPos && to <= S.plPos) S.plPos++;
+    programChanged();
+  });
+
+  function switchEvent(id) {
+    S.eventId = id;
+    LS.set('eventId', id);
+    S.plPos = curEvent().items.indexOf(S.songId);
+    programChanged();
+  }
+  $('#evSel').onchange = e => switchEvent(e.target.value);
+  $('#evName').addEventListener('input', e => { curEvent().name = e.target.value; saveEvents(); renderEvents(); sendEvent(); });
+  $('#evDate').addEventListener('change', e => { curEvent().date = e.target.value; saveEvents(); renderEvents(); renderPauseCfg(); sendEvent(); });
+  $('#evNew').onclick = () => {
+    const ev = { id: uid(), name: 'Neue Veranstaltung', date: '', items: [] };
+    EVENTS.push(ev);
+    switchEvent(ev.id);
+    $('#evName').select();
+  };
+  $('#evCopy').onclick = () => {
+    const src = curEvent();
+    const ev = { id: uid(), name: (src.name || 'Veranstaltung') + ' (Kopie)', date: '', items: [...src.items] };
+    EVENTS.push(ev);
+    switchEvent(ev.id);
+    $('#evName').select();
+  };
+  $('#evDel').onclick = () => {
+    if (EVENTS.length < 2) { alert('Die letzte Veranstaltung kann nicht gelöscht werden.'); return; }
+    if (!confirm(`Veranstaltung „${curEvent().name || 'Ohne Namen'}“ löschen?\nDie Lieder bleiben im Liederbuch.`)) return;
+    EVENTS = EVENTS.filter(e => e.id !== S.eventId);
+    switchEvent(EVENTS[0].id);
+  };
+
+  /* ---------- Liederbuch ---------- */
+  function renderLibrary() {
+    const q = $('#libSearch').value.trim().toLowerCase();
+    const inProg = new Set(curEvent().items);
+    const rows = LIB.map(x => ({ x, t: BT.songTitle(x.src), a: BT.songArtist(x.src) }))
+      .filter(r => !q || (r.t + ' ' + r.a).toLowerCase().includes(q) || (q.length > 2 && r.x.src.toLowerCase().includes(q)))
+      .sort((p, o) => p.t.localeCompare(o.t, 'de'));
+    $('#libList').innerHTML = rows.map(r =>
+      `<li data-id="${r.x.id}" class="${r.x.id === S.songId ? 'on' : ''}">` +
+      `<span class="t">${esc(r.t)}${r.a ? ` <small>${esc(r.a)}</small>` : ''}</span>` +
+      (inProg.has(r.x.id) ? '<span class="inprog" title="Schon im Programm">✓</span>' : '') +
+      `<button class="add" data-add="${r.x.id}" title="Ans Ende des Programms setzen">+</button></li>`
+    ).join('') || '<li class="empty">Keine Lieder gefunden.</li>';
+  }
+  $('#libSearch').addEventListener('input', renderLibrary);
+  $('#libList').addEventListener('click', e => {
+    const add = e.target.closest('[data-add]');
+    if (add) { curEvent().items.push(add.dataset.add); return programChanged(); }
+    const li = e.target.closest('li[data-id]');
+    if (li) loadSong(li.dataset.id);
+  });
+  $('#btnNew').onclick = () => {
+    const x = { id: uid(), src: BT.TEMPLATE_SONG };
+    LIB.push(x);
+    saveLib();
+    showTab('lib');
+    loadSong(x.id);
+    $('#editor').focus();
+  };
+  $('#btnDel').onclick = () => {
+    const x = libGet(S.songId);
+    if (!x) return;
+    const used = EVENTS.filter(ev => ev.items.includes(x.id)).map(ev => ev.name || 'Ohne Namen');
+    if (!confirm(`„${BT.songTitle(x.src)}“ endgültig aus dem Liederbuch löschen?` +
+      (used.length ? `\n\nEs wird auch aus diesen Programmen entfernt:\n• ${used.join('\n• ')}` : ''))) return;
+    LIB = LIB.filter(o => o.id !== x.id);
+    if (!LIB.length) LIB.push({ id: uid(), src: BT.EXAMPLE_SONG });
+    cleanEvents();
+    saveLib();
+    saveEvents();
+    const it = curEvent().items;
+    loadSong(it[Math.min(Math.max(S.plPos, 0), it.length - 1)] || LIB[0].id);
+  };
+  $('#btnExport').onclick = () => {
+    const x = libGet(S.songId);
+    if (x) download(BT.songTitle(x.src) + '.cho', x.src);
   };
   function addFiles(files) {
     const list = [...files].filter(f => /\.(cho|chopro|chordpro|crd|pro|txt)$/i.test(f.name) || f.type.startsWith('text'));
     if (!list.length) return;
-    const first = S.songs.length;
-    let left = list.length;
+    let left = list.length, firstId = null;
     list.forEach(f => {
       const r = new FileReader();
       r.onload = () => {
         let txt = BT.convertChordsOverLyrics(String(r.result));
         if (!/\{\s*(title|t)\s*:/i.test(txt)) txt = `{title: ${f.name.replace(/\.[^.]+$/, '')}}\n` + txt;
-        S.songs.push(txt);
-        if (--left === 0) { saveSongs(); loadSong(first); }
+        const x = { id: uid(), src: txt };
+        LIB.push(x);
+        if (!firstId) firstId = x.id;
+        if (--left === 0) { saveLib(); showTab('lib'); loadSong(firstId); }
       };
       r.readAsText(f, 'utf-8');
     });
   }
   $('#fileIn').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
   const left = $('#leftCol');
-  left.addEventListener('dragover', e => { e.preventDefault(); left.classList.add('drop'); });
+  const hasFiles = e => [...(e.dataTransfer.types || [])].includes('Files');
+  left.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); left.classList.add('drop'); });
   left.addEventListener('dragleave', () => left.classList.remove('drop'));
-  left.addEventListener('drop', e => { e.preventDefault(); left.classList.remove('drop'); addFiles(e.dataTransfer.files); });
+  left.addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); left.classList.remove('drop'); addFiles(e.dataTransfer.files); });
 
+  /* ---------- Sicherung ---------- */
+  $('#btnBackup').onclick = () => {
+    const data = { app: 'SingSchmiede', version: 1, saved: new Date().toISOString(), lib: LIB, events: EVENTS, pause: pauseCfg, midimap: midiMap };
+    download(`SingSchmiede-Sicherung-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 1), 'application/json');
+  };
+  $('#backupIn').onchange = e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      let d;
+      try { d = JSON.parse(String(r.result)); } catch (err) { alert('Die Datei ist keine gültige Sicherung.'); return; }
+      if (!d || d.app !== 'SingSchmiede' || !Array.isArray(d.lib)) { alert('Die Datei ist keine SingSchmiede-Sicherung.'); return; }
+      let nS = 0, nE = 0;
+      for (const x of d.lib) {
+        if (!x || !x.id || typeof x.src !== 'string') continue;
+        const o = libGet(x.id);
+        if (o) o.src = x.src; else LIB.push({ id: x.id, src: x.src });
+        nS++;
+      }
+      for (const ev of d.events || []) {
+        if (!ev || !ev.id || !Array.isArray(ev.items)) continue;
+        const o = EVENTS.find(x => x.id === ev.id);
+        const clean = { id: ev.id, name: String(ev.name || ''), date: String(ev.date || ''), items: ev.items.filter(id => typeof id === 'string') };
+        if (o) Object.assign(o, clean); else EVENTS.push(clean);
+        nE++;
+      }
+      if (d.pause && typeof d.pause === 'object') Object.assign(pauseCfg, d.pause);
+      if (d.midimap && typeof d.midimap === 'object' && !Object.keys(midiMap).length) { midiMap = d.midimap; LS.set('midimap', midiMap); renderMidiMap(); }
+      cleanEvents();
+      saveLib();
+      saveEvents();
+      savePause();
+      loadSong(S.songId);
+      alert(`Sicherung eingelesen: ${nS} Lieder, ${nE} Veranstaltungen.`);
+    };
+    r.readAsText(f, 'utf-8');
+  };
+
+  /* ---------- Pausenbildschirm ---------- */
+  function renderPauseCfg() {
+    $('#pzTheme').value = pauseCfg.theme;
+    $('#pzCandles').value = String(pauseCfg.candles);
+    $('#pzCandles').options[0].textContent = `automatisch (${curEvent().date ? fmtDate(curEvent().date) : 'heute'}: ${BT.adventCandles(curEvent().date)})`;
+    if (document.activeElement !== $('#pzMsg')) $('#pzMsg').value = pauseCfg.message;
+    $('#pzProg').checked = !!pauseCfg.showProgram;
+    $('#pzLogoPrev').hidden = !pauseCfg.logo;
+    $('#pzLogoDel').hidden = !pauseCfg.logo;
+    if (pauseCfg.logo) $('#pzLogoPrev').src = pauseCfg.logo;
+  }
+  function pauseChanged() {
+    if (!savePause()) alert('Der Speicher des Browsers ist voll – bitte ein kleineres Logo wählen.');
+    renderPauseCfg();
+    sendEvent();
+  }
+  $('#pzTheme').onchange = e => { pauseCfg.theme = e.target.value; pauseChanged(); };
+  $('#pzCandles').onchange = e => { pauseCfg.candles = e.target.value === 'auto' ? 'auto' : +e.target.value; pauseChanged(); };
+  $('#pzMsg').addEventListener('input', e => { pauseCfg.message = e.target.value; pauseChanged(); });
+  $('#pzProg').onchange = e => { pauseCfg.showProgram = e.target.checked; pauseChanged(); };
+  $('#pzLogoDel').onclick = () => { pauseCfg.logo = null; pauseChanged(); };
+  $('#pzLogo').onchange = e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    const url = URL.createObjectURL(f), img = new Image();
+    img.onload = () => {
+      const sc = Math.min(1, 600 / Math.max(img.width || 600, img.height || 600));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round((img.width || 600) * sc));
+      c.height = Math.max(1, Math.round((img.height || 600) * sc));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      let d = c.toDataURL('image/png');
+      if (d.length > 500000) d = c.toDataURL('image/webp', 0.85);
+      URL.revokeObjectURL(url);
+      pauseCfg.logo = d;
+      pauseChanged();
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); alert('Das Bild konnte nicht gelesen werden.'); };
+    img.src = url;
+  };
   $('#btnConvert').onclick = () => {
     const ed = $('#editor'), conv = BT.convertChordsOverLyrics(ed.value);
     if (conv === ed.value) { alert('Keine Akkordzeilen über dem Text gefunden.'); return; }
@@ -367,9 +632,11 @@
   $('#editor').addEventListener('input', () => {
     clearTimeout(edTimer);
     edTimer = setTimeout(() => {
-      S.songs[S.cur] = $('#editor').value;
-      saveSongs();
-      loadSong(S.cur, true);
+      const item = libGet(S.songId);
+      if (!item) return;
+      item.src = $('#editor').value;
+      saveLib();
+      loadSong(S.songId, true);
     }, 400);
   });
 
@@ -401,7 +668,7 @@
     ' ': 'playPause', ArrowRight: 'nextLine', PageDown: 'nextLine', ArrowLeft: 'prevLine', PageUp: 'prevLine',
     ArrowDown: 'nextSection', ArrowUp: 'prevSection', Home: 'songStart', r: 'restartLine',
     '+': 'tempoUp', '=': 'tempoUp', '-': 'tempoDown', t: 'tap', l: 'loop', b: 'blackout',
-    e: 'countIn', k: 'click', n: 'nextSong', p: 'prevSong'
+    e: 'countIn', k: 'click', w: 'pauseScreen', n: 'nextSong', p: 'prevSong'
   };
   function handleKey(k) {
     if (k.ctrl || k.alt || k.meta) return false;
@@ -419,7 +686,7 @@
     ['Leertaste', 'Start / Pause'], ['→ / Bild↓', 'Nächste Zeile'], ['← / Bild↑', 'Zeile zurück'],
     ['↓ / ↑', 'Abschnitt vor / zurück'], ['1 – 9', 'Abschnitt direkt'], ['R', 'Zeile neu'], ['Pos1', 'Zum Anfang'],
     ['+ / −', 'Tempo'], ['T', 'Tap-Tempo'], ['L', 'Abschnitt wiederholen'], ['B', 'Beamer schwarz'],
-    ['E / K', 'Einzählen / Klick'], ['N / P', 'Nächster / vorheriger Song']
+    ['W', 'Pausenbild'], ['E / K', 'Einzählen / Klick'], ['N / P', 'Nächstes / voriges Lied']
   ].map(([k, v]) => `<tr><td><kbd>${k}</kbd></td><td>${v}</td></tr>`).join('');
 
   /* ---------- Bildschirme ---------- */
@@ -546,5 +813,5 @@
     f.addEventListener('load', () => targets.add(f.contentWindow));
   });
   window.BT_STATE = S; // zur Fehlersuche in der Konsole
-  loadSong(S.cur);
+  loadSong(lastCur.songId, false, S.plPos);
 })();

@@ -378,6 +378,28 @@
     const m = /\{\s*(?:title|t)\s*:\s*([^}]*)\}/i.exec(src || '');
     return (m && m[1].trim()) || 'Ohne Titel';
   }
+  function songArtist(src) {
+    const m = /\{\s*(?:artist|subtitle|st)\s*:\s*([^}]*)\}/i.exec(src || '');
+    return (m && m[1].trim()) || '';
+  }
+
+  // Wie viele Adventskerzen brennen an diesem Tag? (dateStr: JJJJ-MM-TT oder leer = heute)
+  function adventCandles(dateStr) {
+    let d = new Date();
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || '');
+    if (m) d = new Date(+m[1], +m[2] - 1, +m[3]);
+    if (d.getMonth() === 0 && d.getDate() <= 6) return 4;          // bis Heilige Drei Könige
+    const day = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23);
+    const xmasEve = new Date(d.getFullYear(), 11, 24);
+    const fourth = new Date(d.getFullYear(), 11, 24 - xmasEve.getDay());  // Sonntag am/vor dem 24.12.
+    let n = 0;
+    for (let k = 0; k < 4; k++) {
+      const a = new Date(fourth);
+      a.setDate(fourth.getDate() - 7 * (3 - k));
+      if (day >= a) n = k + 1;
+    }
+    return n;
+  }
 
   const EXAMPLE_SONG = `{title: Am Lagerfeuer}
 {artist: Beispielsong}
@@ -453,6 +475,6 @@ und [C]steigt mit in die [D]Flammen.
   global.BT = {
     mod, esc, parseChord, isChordName, transposeChord, chordShape, chordSVG, chordDiagram,
     parseSong, charPosAt, transposeSong, beatNow, lineIndexAt, sectionIndexAt, chordIndexAt,
-    fmtTime, songTitle, convertChordsOverLyrics, EXAMPLE_SONG, TEMPLATE_SONG
+    fmtTime, songTitle, songArtist, adventCandles, convertChordsOverLyrics, EXAMPLE_SONG, TEMPLATE_SONG
   };
 })(window);

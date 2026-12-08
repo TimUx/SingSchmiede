@@ -33,6 +33,28 @@ zum Vorauslesen. In Instrumentalteilen ein Fortschrittsbalken. Abschnittsname ob
 gelb kurz vor dem Wechsel), Anschlagmuster mit laufender Zählzeit, BPM, Takt, Schlag-Punkte,
 kompletter Text mit Akkorden (mitscrollend) und Ablaufleiste des Songs.
 
+## Liederbuch und Programm
+
+- **Liederbuch:** alle Lieder an einem Ort. Suche nach Titel, Interpret oder Textstelle.
+  Neue Lieder anlegen, `.cho`/`.txt`-Dateien laden (auch per Drag & Drop), einzeln exportieren.
+- **Veranstaltungen:** beliebig viele, z. B. „Adventssingen 2026“ oder „Mitsingabend Sommerfest“ –
+  jede mit Name, Datum und eigenem **Programm**. Lieder im Liederbuch mit **+** ins Programm setzen,
+  Reihenfolge per Ziehen ändern, mit **✕** entfernen. Mit **⧉** eine Veranstaltung als Vorlage kopieren.
+- **N / P** (oder MIDI) springt zum nächsten / vorigen Lied im Programm.
+- Am Liedende zeigt der Beamer **„Als Nächstes: …“**, der Gitarrenmonitor ebenfalls.
+
+## Pausenbildschirm
+
+Mit **W** (oder dem Button / MIDI) erscheint auf dem Beamer statt des Textes ein Pausenbild:
+
+- **Motiv:** *Advent* (Adventskranz mit flackernden Kerzen und Schneefall), *Winter* (nur Schnee) oder *Schlicht*
+- **Kerzen:** automatisch nach dem Datum der Veranstaltung (1. bis 4. Advent) oder fest 0–4
+- **Text**, z. B. „Gleich geht's weiter …“ oder „Glühwein gibt's am Stand“
+- **Programm:** „Als Nächstes“ groß und die Liste der Lieder (schon gesungene ausgegraut)
+- **Logo** des Vereins (wird automatisch verkleinert)
+
+**B** (Beamer schwarz) hat Vorrang vor dem Pausenbild.
+
 ## Song-Format (ChordPro)
 
 ```
@@ -95,9 +117,10 @@ Beim **Dateien laden** wird es direkt umgewandelt; eingefügten Text wandelt der
 | R | Zeile neu · Pos1 = Songanfang |
 | + / − / T | Tempo ±1 / Tap-Tempo |
 | L | aktuellen Abschnitt wiederholen (z. B. Refrain ad lib.) |
+| W | Pausenbild an/aus |
 | B | Beamer schwarz |
 | E / K | Einzählen / Klick-Ton an/aus |
-| N / P | nächster / vorheriger Song |
+| N / P | nächstes / voriges Lied im Programm |
 
 Sprünge während des Spielens laufen sofort im Takt weiter – praktisch, wenn die Band umdisponiert.
 
@@ -107,10 +130,12 @@ Sprünge während des Spielens laufen sofort im Takt weiter – praktisch, wenn 
 2. Bei einer Funktion **„Lernen“** klicken, dann das gewünschte Pad/den Button drücken.
 3. Zuordnungen werden gespeichert. Funktioniert mit jedem Controller (Noten und CC-Buttons).
 
-## Daten
+## Daten und Sicherung
 
-Setlist, Songs und MIDI-Belegung werden im Browser gespeichert. Mit **Export** einzelne Songs als `.cho`
-sichern, mit **Dateien laden** (oder Drag & Drop) wieder einlesen – so kommen die Songs auch auf einen anderen Laptop.
+Liederbuch, Veranstaltungen, Pausenbild-Einstellungen und MIDI-Belegung werden im Browser gespeichert
+(pro Browser und Rechner). Unter **Liederbuch → 💾 Sicherung speichern** entsteht eine `.json`-Datei mit allem;
+**📂 Sicherung laden** liest sie wieder ein und führt sie mit dem Bestand zusammen. So kommen Lieder und Programme
+auf einen anderen Laptop – und gehen nicht verloren, wenn der Browser-Speicher gelöscht wird.
 
 ## Lizenz
 

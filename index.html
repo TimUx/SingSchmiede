@@ -16,20 +16,45 @@
 <main class="grid">
   <aside class="col left" id="leftCol">
     <section class="card">
-      <h2>Setlist</h2>
-      <ol id="setlist" class="setlist"></ol>
-      <div class="row wrap">
-        <button id="btnNew">+ Neu</button>
-        <label class="btn">Dateien laden<input type="file" id="fileIn" multiple accept=".cho,.chopro,.chordpro,.crd,.pro,.txt" hidden></label>
-        <button id="btnUp" title="Nach oben">↑</button>
-        <button id="btnDown" title="Nach unten">↓</button>
-        <button id="btnExport" title="Aktuellen Song als .cho speichern">Export</button>
-        <button id="btnDel" class="danger" title="Song aus Setlist löschen">Löschen</button>
+      <div class="tabs">
+        <button data-tab="prog" class="on">Programm</button>
+        <button data-tab="lib">Liederbuch</button>
       </div>
-      <p class="muted small">Dateien auch per Drag &amp; Drop hierher ziehen.</p>
+
+      <div class="tab" id="tabProg">
+        <div class="row">
+          <select id="evSel" title="Veranstaltung wählen"></select>
+          <button id="evNew" title="Neue Veranstaltung">+</button>
+          <button id="evCopy" title="Veranstaltung kopieren">⧉</button>
+          <button id="evDel" class="danger" title="Veranstaltung löschen">🗑</button>
+        </div>
+        <div class="row">
+          <input id="evName" type="text" placeholder="Name, z. B. Adventssingen 2026">
+          <input id="evDate" type="date" title="Datum (für die Adventskerzen)">
+        </div>
+        <ol id="progList" class="setlist prog"></ol>
+        <div id="progInfo" class="muted small"></div>
+        <p class="muted small">Lieder im <b>Liederbuch</b> mit <b>+</b> hinzufügen · Reihenfolge per Ziehen ändern.</p>
+      </div>
+
+      <div class="tab" id="tabLib" hidden>
+        <input id="libSearch" type="search" placeholder="Lied suchen …">
+        <ul id="libList" class="liblist"></ul>
+        <div class="row wrap">
+          <button id="btnNew">+ Neues Lied</button>
+          <label class="btn">Dateien laden<input type="file" id="fileIn" multiple accept=".cho,.chopro,.chordpro,.crd,.pro,.txt" hidden></label>
+          <button id="btnExport" title="Gewähltes Lied als .cho speichern">Export</button>
+          <button id="btnDel" class="danger" title="Lied aus dem Liederbuch löschen">Löschen</button>
+        </div>
+        <div class="row wrap">
+          <button id="btnBackup" title="Liederbuch, Veranstaltungen und Einstellungen als Datei sichern">💾 Sicherung speichern</button>
+          <label class="btn" title="Sicherung einlesen (wird zusammengeführt)">📂 Sicherung laden<input type="file" id="backupIn" accept=".json,application/json" hidden></label>
+        </div>
+        <p class="muted small">Liedtexte auch per Drag &amp; Drop hierher ziehen.</p>
+      </div>
     </section>
     <section class="card grow">
-      <h2>Song bearbeiten <span class="muted small">(ChordPro, Änderungen live)</span></h2>
+      <h2>Lied bearbeiten <span class="muted small">(ChordPro, Änderungen live)</span></h2>
       <textarea id="editor" spellcheck="false"></textarea>
       <div class="row"><button id="btnConvert" title="Akkordzeilen über dem Text (Format von Akkord-Webseiten) in ChordPro umwandeln">Akkorde über Text → ChordPro</button></div>
       <div id="parseInfo" class="muted small"></div>
@@ -71,6 +96,31 @@
   </section>
 
   <aside class="col right">
+    <section class="card">
+      <h2>Pausenbildschirm</h2>
+      <button data-act="pauseScreen" id="btnPause" class="wide">☕ Pausenbild zeigen <kbd>W</kbd></button>
+      <div class="row"><span class="lbl w">Motiv</span>
+        <select id="pzTheme">
+          <option value="advent">Advent – Kranz &amp; Schnee</option>
+          <option value="winter">Winter – Schnee</option>
+          <option value="neutral">Schlicht</option>
+        </select>
+      </div>
+      <div class="row"><span class="lbl w">Kerzen</span>
+        <select id="pzCandles">
+          <option value="auto">automatisch (Datum)</option>
+          <option value="0">keine</option><option value="1">1</option><option value="2">2</option>
+          <option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="row"><span class="lbl w">Text</span><input id="pzMsg" type="text" placeholder="Gleich geht's weiter …"></div>
+      <label class="tog"><input type="checkbox" id="pzProg"> Programm anzeigen</label>
+      <div class="row">
+        <label class="btn">Logo wählen<input type="file" id="pzLogo" accept="image/*" hidden></label>
+        <button id="pzLogoDel">Entfernen</button>
+        <img id="pzLogoPrev" class="logoprev" alt="">
+      </div>
+    </section>
     <section class="card">
       <h2>Bildschirme</h2>
       <button id="btnScreens">Bildschirme erkennen</button>

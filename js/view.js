@@ -13,12 +13,23 @@
   /* ---------- Verbindung zum Steuerpult ---------- */
   const host = () => window.opener || (window.parent !== window ? window.parent : null);
   const send = m => { try { const h = host(); if (h) h.postMessage(m, '*'); } catch (e) { /* weg */ } };
-  let song = null, st = null;
+  let song = null, st = null, ev = null;
   window.addEventListener('message', e => {
     const m = e.data || {};
     if (m.type === 'song' && m.song) { song = m.song; onSong(); }
     else if (m.type === 'state' && m.state) st = m.state;
+    else if (m.type === 'event' && m.event) { ev = m.event; curIdx = -99; pauseKey = ''; }
   });
+
+  /* ---------- Programm-Hilfen ---------- */
+  // Hat das aktuelle Lied schon angefangen? Dann ist das nächste Lied im Programm das kommende.
+  const started = () => !!st && (st.playing || st.anchorBeat > 0.01);
+  const nextItem = () => (ev && ev.pos >= 0 ? ev.items[ev.pos + 1] || null : null);
+  function upcomingIndex() {
+    if (!ev || !ev.items.length) return -1;
+    if (ev.pos < 0) return -1;
+    return started() ? ev.pos + 1 : ev.pos;
+  }
   send({ type: 'hello' });
   setInterval(() => send({ type: song ? 'ping' : 'hello' }), 2000);
 
@@ -49,7 +60,7 @@
 
   /* ---------- Song wechselt ---------- */
   let curIdx = -99, evIdx = -99, lineEls = [], chordEls = [], words = [], dots = [], strumEls = [], strumKey = '';
-  let structEls = [], needle = null, secIdx = -99, lastCount = -1;
+  let structEls = [], needle = null, secIdx = -99, lastCount = -1, pauseKey = '';
 
   function onSong() {
     curIdx = -99; evIdx = -99; secIdx = -99; strumKey = '';
@@ -77,6 +88,7 @@
       ci.classList.add('on');
     } else { ci.classList.remove('on'); lastCount = -1; }
     $('black').classList.toggle('on', MODE === 'sing' && !!st.blackout);
+    renderPause(MODE === 'sing' && !!st.pauseScreen && !st.blackout);
 
     const li = BT.lineIndexAt(song, b);
     if (MODE === 'sing') renderSing(b, li, counting);
@@ -102,7 +114,12 @@
       curIdx = li;
       const prev = L[li - 1];
       $('sPrev').innerHTML = prev && !prev.instrumental ? esc(prev.text) : '';
-      if (!cur) $('sCur').innerHTML = li >= L.length ? '<span class="instr">· Ende ·</span>' : '';
+      const nx = nextItem();
+      if (!cur) {
+        $('sCur').innerHTML = li < L.length ? '' : nx
+          ? `<span class="nx-l">Als Nächstes</span><span class="nx-t">${esc(nx.title)}</span>`
+          : '<span class="instr">· Ende ·</span>';
+      }
       else if (cur.instrumental) $('sCur').innerHTML = '<span class="instr">♪ ♪ ♪</span><div class="ibar"><i id="ibar"></i></div>';
       else $('sCur').innerHTML = wordsHTML(cur.text);
       $('sNext1').innerHTML = plain(L[li + 1]);
@@ -110,7 +127,9 @@
       const sec = cur ? song.sections[cur.section] : null;
       $('sSection').textContent = sec ? sec.label : '';
       words = [...$('sCur').querySelectorAll('.w')].map(el => ({ el, s: +el.dataset.s, e: +el.dataset.e, p: -1 }));
-      $('sTitle').innerHTML = `<b>${esc(song.title)}</b>${song.artist ? '<span>' + esc(song.artist) + '</span>' : ''}`;
+      const num = ev && ev.pos >= 0 ? `<em>Lied ${ev.pos + 1} von ${ev.items.length}</em>` : '';
+      $('sTitle').innerHTML = `${num}<b>${esc(song.title)}</b>${song.artist ? '<span>' + esc(song.artist) + '</span>' : ''}`;
+      if (li >= L.length) { $('sPrev').innerHTML = ''; $('sSection').textContent = ''; }
     }
     $('sTitle').classList.toggle('on', !st.playing && b < 0.01);
     if (!cur) return;
@@ -210,8 +229,11 @@
     if (song.capo) flags.push(`Capo ${song.capo}`);
     if (st.transpose) flags.push(`Transp. ${st.transpose > 0 ? '+' : ''}${st.transpose}`);
     if (song.key) flags.push(`Tonart ${song.key}`);
+    const nx = b >= total - 1e-6 ? nextItem() : null;
     const info = flags.map(esc).join(' · ') + (st.loop ? '<span class="flag loop">⟲ Wiederholen</span>' : '') +
-      (st.blackout ? '<span class="flag">Beamer aus</span>' : '');
+      (st.blackout ? '<span class="flag">Beamer aus</span>' : '') +
+      (st.pauseScreen && !st.blackout ? '<span class="flag pzflag">☕ Pausenbild</span>' : '') +
+      (nx ? `<span class="flag next">Als Nächstes: ${esc(nx.title)}</span>` : '');
     if ($('gInfo').dataset.h !== info) { $('gInfo').dataset.h = info; $('gInfo').innerHTML = info; }
 
     // Abschnitt + Ablauf
@@ -262,5 +284,127 @@
     // Anschlag
     const line = L[Math.min(Math.max(li, 0), L.length - 1)];
     renderStrum((line && line.strum) || song.strum || '', raw, active);
+  }
+  /* ---------- Pausenbildschirm ---------- */
+  function wreathSVG(lit) {
+    let seed = 11;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const cx = 200, cy = 200, rx = 170, ry = 34;
+    const greens = ['#1d5529', '#2a7038', '#164622', '#348241', '#225c2e', '#3d8f4a'];
+    const leaves = front => {
+      let s = '';
+      for (let i = 0; i < 170; i++) {
+        const a = rnd() * Math.PI * 2, r = 0.72 + rnd() * 0.4;
+        const x = cx + Math.cos(a) * rx * r, y = cy + Math.sin(a) * ry * r - 4;
+        const len = 15 + rnd() * 13, wid = 5 + rnd() * 4, col = greens[(rnd() * greens.length) | 0];
+        const rot = (a * 180 / Math.PI + 90 + (rnd() - 0.5) * 70).toFixed(0), berry = rnd() < 0.14;
+        if ((Math.sin(a) > 0) !== front) continue;
+        s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${len.toFixed(1)}" ry="${wid.toFixed(1)}" fill="${col}" transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+        if (berry) s += `<circle cx="${(x + 3).toFixed(1)}" cy="${(y - 2).toFixed(1)}" r="4" fill="#c81f2b"/><circle cx="${(x + 1.8).toFixed(1)}" cy="${(y - 3.2).toFixed(1)}" r="1.2" fill="#ff8a8a"/>`;
+      }
+      return s;
+    };
+    // Kerzen im Kranz (Winkel auf der Ellipse), angezündet von links nach rechts
+    const angles = [200, 110, 290, 20];
+    const candle = (i, front) => {
+      const a = angles[i] * Math.PI / 180;
+      if ((Math.sin(a) > 0) !== front) return '';
+      const x = cx + Math.cos(a) * rx * 0.88, by = cy + Math.sin(a) * ry * 0.88 - 4, h = 92, top = by - h;
+      const on = i < lit;
+      let s = `<g class="candle${on ? ' lit' : ''}">`;
+      s += `<rect x="${x - 15}" y="${top}" width="30" height="${h}" rx="3" fill="url(#cg)"/>`;
+      s += `<ellipse cx="${x}" cy="${top}" rx="15" ry="4" fill="#e0574f"/>`;
+      s += `<line x1="${x}" y1="${top}" x2="${x}" y2="${top - 8}" stroke="#2b1d14" stroke-width="2.2" stroke-linecap="round"/>`;
+      if (on) {
+        s += `<circle cx="${x}" cy="${top - 22}" r="38" fill="url(#glow)" class="glow" style="animation-delay:-${i * 0.37}s"/>`;
+        s += `<g class="flame" style="transform-origin:${x}px ${top - 6}px;animation-delay:-${i * 0.23}s">` +
+          `<path d="M${x},${top - 46} C${x + 11},${top - 30} ${x + 10},${top - 12} ${x},${top - 6} C${x - 10},${top - 12} ${x - 11},${top - 30} ${x},${top - 46}Z" fill="#ffad2b"/>` +
+          `<path d="M${x},${top - 34} C${x + 5},${top - 24} ${x + 5},${top - 13} ${x},${top - 9} C${x - 5},${top - 13} ${x - 5},${top - 24} ${x},${top - 34}Z" fill="#fff3b8"/></g>`;
+      }
+      return s + '</g>';
+    };
+    let s = '<svg viewBox="0 0 400 250" class="wreath-svg"><defs>' +
+      '<linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#7d1313"/><stop offset=".42" stop-color="#d9433d"/><stop offset="1" stop-color="#6e1010"/></linearGradient>' +
+      '<radialGradient id="glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb000" stop-opacity="0"/></radialGradient>' +
+      '</defs>';
+    s += `<ellipse cx="${cx}" cy="${cy + 6}" rx="${rx + 6}" ry="${ry + 10}" fill="#000" opacity=".35"/>`;
+    s += leaves(false);
+    for (let i = 0; i < 4; i++) s += candle(i, false);
+    for (let i = 0; i < 4; i++) s += candle(i, true);
+    s += leaves(true);
+    return s + '</svg>';
+  }
+
+  function renderPause(show) {
+    const box = $('pause');
+    box.classList.toggle('on', show);
+    const theme = ev && ev.pause ? ev.pause.theme : 'advent';
+    if (show && theme !== 'neutral') snowStart(); else snowStop();
+    if (!show || !ev) return;
+    const p = ev.pause || {}, up = upcomingIndex();
+    const key = JSON.stringify([ev.name, ev.date, p, ev.items, up]);
+    if (key === pauseKey) return;
+    pauseKey = key;
+    box.className = `overlay pause on theme-${theme}` + (p.showProgram && ev.items.length ? ' with-prog' : '');
+    const logo = $('pzLogo');
+    logo.hidden = !p.logo;
+    if (p.logo && logo.src !== p.logo) logo.src = p.logo;
+    $('pzTitle').textContent = ev.name || '';
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ev.date || '');
+    $('pzDate').textContent = m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    $('pzWreath').innerHTML = theme === 'advent' ? wreathSVG(Math.max(0, Math.min(4, p.candles | 0))) : '';
+    $('pzMsg').textContent = p.message || '';
+    let h = '';
+    if (p.showProgram && ev.items.length) {
+      if (up >= 0 && ev.items[up]) h += `<div class="pz-next"><span>Als Nächstes</span><b>${esc(ev.items[up].title)}</b></div>`;
+      const from = Math.max(0, Math.min(up < 0 ? 0 : up - 2, ev.items.length - 9)), to = Math.min(ev.items.length, from + 9);
+      h += '<div class="pz-h">Programm</div><ol class="pz-list" start="' + (from + 1) + '">';
+      for (let i = from; i < to; i++) {
+        h += `<li class="${i < up ? 'past' : i === up ? 'next' : ''}">${esc(ev.items[i].title)}</li>`;
+      }
+      h += '</ol>';
+      if (to < ev.items.length) h += `<div class="pz-more">… und ${ev.items.length - to} weitere</div>`;
+    }
+    $('pzProg').innerHTML = h;
+  }
+
+  let snowRun = false, flakes = [], lastT = 0;
+  function snowStart() {
+    if (snowRun) return;
+    snowRun = true;
+    if (!flakes.length) for (let i = 0; i < 150; i++) flakes.push(newFlake(true));
+    lastT = performance.now();
+    requestAnimationFrame(snowTick);
+  }
+  function snowStop() {
+    if (!snowRun) return;
+    snowRun = false;
+    const c = $('snow');
+    c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  }
+  function newFlake(anywhere) {
+    return { x: Math.random(), y: anywhere ? Math.random() : -0.03, r: 0.8 + Math.random() * 3, v: 0.03 + Math.random() * 0.05, ph: Math.random() * 6.3, f: 0.3 + Math.random() * 0.8 };
+  }
+  function snowTick(t) {
+    if (!snowRun) return;
+    requestAnimationFrame(snowTick);
+    const c = $('snow'), dpr = window.devicePixelRatio || 1;
+    const W = c.clientWidth * dpr, H = c.clientHeight * dpr;
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    const dt = Math.min(0.1, (t - lastT) / 1000);
+    lastT = t;
+    const ctx = c.getContext('2d'), scale = W / 1280;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fff';
+    for (const fl of flakes) {
+      fl.y += fl.v * dt * (0.5 + fl.r / 3);
+      fl.x += Math.sin(t / 1000 * fl.f + fl.ph) * 0.0006;
+      if (fl.y > 1.03) Object.assign(fl, newFlake(false));
+      ctx.globalAlpha = 0.35 + fl.r / 6;
+      ctx.beginPath();
+      ctx.arc(fl.x * W, fl.y * H, fl.r * scale * 1.4, 0, 6.283);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
 })();

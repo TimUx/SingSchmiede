@@ -137,3 +137,57 @@ body.preview .fs-hint { display: none; }
 .ss.k-intro, .ss.k-outro, .ss.k-part, .ss.k-solo { background: #18202b; }
 .ss.on { background: #ffd23f; color: #000; font-weight: 800; }
 .g-needle { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: #fff; z-index: 2; left: 0; }
+
+/* ---------- „Als Nächstes“ ---------- */
+.nx-l { display: block; font-size: 2.2vw; color: #8a8f98; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 1.5vh; }
+.nx-t { display: block; color: #ffd23f; font-size: 6vw; }
+.s-title em { font-style: normal; font-size: 1.6vw; color: #7d838e; letter-spacing: .15em; text-transform: uppercase; }
+.flag.pzflag { background: #2563eb; }
+.flag.next { background: #3a3220; color: #ffd23f; }
+
+/* ---------- Pausenbildschirm ---------- */
+.pause { z-index: 25; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #1b2c55 0%, #0b1530 55%, #050914 100%); }
+.pause.theme-neutral { background: radial-gradient(ellipse at 50% 30%, #222832 0%, #12151b 60%, #08090c 100%); }
+.pause.theme-winter { background: radial-gradient(ellipse at 50% 25%, #2a4a72 0%, #10223d 55%, #060c18 100%); }
+#snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.pz {
+  position: relative; z-index: 2; width: 100%; height: 100%; display: flex; align-items: center;
+  justify-content: center; gap: 5vw; padding: 5vh 5vw;
+}
+.pz-main { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.6vh; max-width: 80vw; }
+.with-prog .pz-main { flex: 1.2; }
+.pz-logo { max-height: 16vh; max-width: 30vw; object-fit: contain; filter: drop-shadow(0 .5vh 1.5vh rgba(0, 0, 0, .5)); }
+.pz-logo[hidden] { display: none; }
+.pz-title { font-size: 4.6vw; font-weight: 800; color: #fff; text-shadow: 0 .4vh 2vh rgba(0, 0, 0, .6); line-height: 1.1; }
+.pz-title:empty, .pz-date:empty, .pz-msg:empty { display: none; }
+.pz-date { font-size: 1.9vw; color: #b8c2d8; }
+.pz-wreath { width: 38vw; max-width: 60vh; }
+.with-prog .pz-wreath { width: 30vw; }
+.pz-wreath:empty { display: none; }
+.wreath-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pz-msg { font-size: 3.2vw; color: #ffd23f; font-weight: 700; }
+.with-prog .pz-msg { font-size: 2.6vw; }
+.pz-prog { display: none; }
+.with-prog .pz-prog {
+  display: block; flex: 1; max-width: 38vw; background: rgba(5, 10, 24, .55); border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 1.6vh; padding: 3vh 2.4vw; backdrop-filter: blur(4px);
+}
+.pz-next { margin-bottom: 3vh; }
+.pz-next span { display: block; font-size: 1.3vw; color: #9fb0cf; text-transform: uppercase; letter-spacing: .18em; }
+.pz-next b { display: block; font-size: 3vw; color: #ffd23f; line-height: 1.15; margin-top: .6vh; }
+.pz-h { font-size: 1.2vw; color: #9fb0cf; text-transform: uppercase; letter-spacing: .18em; margin-bottom: 1vh; }
+.pz-list { padding-left: 2.6vw; font-size: 2vw; line-height: 1.55; color: #e6ebf5; }
+.pz-list li.past { color: #5d6a83; }
+.pz-list li.next { color: #ffd23f; font-weight: 700; }
+.pz-more { color: #7d8aa3; font-size: 1.4vw; margin-top: .8vh; }
+
+/* Kerzenflammen */
+.candle .flame { animation: flicker 1.6s ease-in-out infinite; }
+.candle .glow { animation: glow 2.3s ease-in-out infinite; }
+@keyframes flicker {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  25% { transform: scale(.94, 1.05) rotate(-2deg); }
+  50% { transform: scale(1.04, .96) rotate(1.5deg); }
+  75% { transform: scale(.97, 1.03) rotate(-1deg); }
+}
+@keyframes glow { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
