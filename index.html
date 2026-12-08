@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>SingSchmiede – Steuerpult</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/control.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">🎤 SingSchmiede</div>
+  <div class="songinfo"><b id="songTitle"></b> <span id="songMeta" class="muted"></span></div>
+  <div class="pos" id="posText"></div>
+</header>
+
+<main class="grid">
+  <aside class="col left" id="leftCol">
+    <section class="card">
+      <h2>Setlist</h2>
+      <ol id="setlist" class="setlist"></ol>
+      <div class="row wrap">
+        <button id="btnNew">+ Neu</button>
+        <label class="btn">Dateien laden<input type="file" id="fileIn" multiple accept=".cho,.chopro,.chordpro,.crd,.pro,.txt" hidden></label>
+        <button id="btnUp" title="Nach oben">↑</button>
+        <button id="btnDown" title="Nach unten">↓</button>
+        <button id="btnExport" title="Aktuellen Song als .cho speichern">Export</button>
+        <button id="btnDel" class="danger" title="Song aus Setlist löschen">Löschen</button>
+      </div>
+      <p class="muted small">Dateien auch per Drag &amp; Drop hierher ziehen.</p>
+    </section>
+    <section class="card grow">
+      <h2>Song bearbeiten <span class="muted small">(ChordPro, Änderungen live)</span></h2>
+      <textarea id="editor" spellcheck="false"></textarea>
+      <div class="row"><button id="btnConvert" title="Akkordzeilen über dem Text (Format von Akkord-Webseiten) in ChordPro umwandeln">Akkorde über Text → ChordPro</button></div>
+      <div id="parseInfo" class="muted small"></div>
+    </section>
+  </aside>
+
+  <section class="col center">
+    <div class="card transport">
+      <div class="row big">
+        <button data-act="prevLine" title="Zeile zurück (←)">⏮</button>
+        <button data-act="playPause" id="btnPlay" class="primary" title="Start / Pause (Leertaste)">▶ Start</button>
+        <button data-act="nextLine" title="Nächste Zeile (→)">⏭</button>
+        <button data-act="restartLine" title="Zeile neu (R)">↺ Zeile</button>
+        <button data-act="songStart" title="Zum Anfang (Pos1)">⏹ Anfang</button>
+      </div>
+      <div class="row">
+        <span class="lbl">Tempo</span>
+        <button data-act="tempoDown" title="Tempo −1 (−)">−</button>
+        <input id="bpmIn" type="number" min="30" max="300" step="1">
+        <button data-act="tempoUp" title="Tempo +1 (+)">+</button>
+        <button data-act="tap" id="btnTap" title="Im Takt antippen (T)">Tap</button>
+        <button id="btnOrigTempo" title="Tempo aus der Songdatei">Original</button>
+        <span class="sep"></span>
+        <span class="lbl">Transponieren</span>
+        <button id="trDown">−</button><span id="trVal" class="val">0</span><button id="trUp">+</button>
+      </div>
+      <div class="row wrap">
+        <label class="tog"><input type="checkbox" id="optCountIn"> Einzählen <kbd>E</kbd></label>
+        <label class="tog"><input type="checkbox" id="optClick"> Klick-Ton <kbd>K</kbd></label>
+        <label class="tog"><input type="checkbox" id="optLoop"> Abschnitt wiederholen <kbd>L</kbd></label>
+        <label class="tog"><input type="checkbox" id="optBlack"> Beamer schwarz <kbd>B</kbd></label>
+      </div>
+      <div class="sections" id="sections"></div>
+    </div>
+    <div class="previews">
+      <div class="pv"><div class="pvhead">Beamer · Gesang</div><div class="pvbox"><iframe id="pvSing" src="view.html?mode=sing&amp;preview=1" title="Vorschau Gesang"></iframe></div></div>
+      <div class="pv"><div class="pvhead">Monitor · Gitarre</div><div class="pvbox"><iframe id="pvGuitar" src="view.html?mode=guitar&amp;preview=1" title="Vorschau Gitarre"></iframe></div></div>
+    </div>
+  </section>
+
+  <aside class="col right">
+    <section class="card">
+      <h2>Bildschirme</h2>
+      <button id="btnScreens">Bildschirme erkennen</button>
+      <div class="row"><span class="lbl w">Gesang</span><select id="scrSing"></select><button id="openSing">Öffnen</button></div>
+      <div class="row"><span class="lbl w">Gitarre</span><select id="scrGuitar"></select><button id="openGuitar">Öffnen</button></div>
+      <p class="muted small">Im geöffneten Fenster einmal klicken (oder <kbd>F</kbd>) → Vollbild.</p>
+    </section>
+    <section class="card">
+      <h2>MIDI / DJ-Controller</h2>
+      <button id="btnMidi">MIDI aktivieren</button>
+      <div id="midiDevs" class="muted small"></div>
+      <div id="midiLast" class="muted small"></div>
+      <table class="map" id="midiMap"></table>
+    </section>
+    <section class="card">
+      <h2>Tastatur</h2>
+      <table class="keys" id="keyTable"></table>
+    </section>
+  </aside>
+</main>
+
+<script src="js/common.js" charset="utf-8"></script>
+<script src="js/control.js" charset="utf-8"></script>
+</body>
+</html>

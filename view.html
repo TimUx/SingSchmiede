@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>SingSchmiede</title>
+<link rel="stylesheet" href="css/view.css">
+</head>
+<body>
+<div id="sing" class="view">
+  <div class="s-title" id="sTitle"></div>
+  <div class="s-section" id="sSection"></div>
+  <div class="s-lines">
+    <div class="s-line prev" id="sPrev"></div>
+    <div class="s-line cur" id="sCur"></div>
+    <div class="s-line next" id="sNext1"></div>
+    <div class="s-line next2" id="sNext2"></div>
+  </div>
+</div>
+
+<div id="guitar" class="view">
+  <header class="g-head">
+    <div class="g-title" id="gTitle"></div>
+    <div class="g-sec" id="gSec"></div>
+    <div class="g-info" id="gInfo"></div>
+    <div class="g-bpm"><b id="gBpm">–</b><small>BPM</small></div>
+    <div class="g-bar" id="gBar"></div>
+    <div class="g-dots" id="gDots"></div>
+  </header>
+  <div class="g-main">
+    <div class="g-left">
+      <div class="g-box g-now">
+        <div class="g-lbl">Jetzt</div>
+        <div class="g-chord" id="gNow">–</div>
+        <div class="g-diag" id="gNowDiag"></div>
+      </div>
+      <div class="g-box g-next" id="gNextBox">
+        <div class="g-lbl">Nächster <span id="gNextIn"></span></div>
+        <div class="g-chord" id="gNext"></div>
+        <div class="g-diag" id="gNextDiag"></div>
+      </div>
+      <div class="g-strum" id="gStrum"></div>
+    </div>
+    <div class="g-lyrics" id="gLyrics"></div>
+  </div>
+  <div class="g-struct" id="gStruct"></div>
+</div>
+
+<div id="countin" class="overlay countin"></div>
+<div id="black" class="overlay black"></div>
+<div id="wait" class="overlay wait">Warte auf Steuerpult …</div>
+<div id="fsHint" class="fs-hint">Klicken oder <b>F</b> → Vollbild</div>
+
+<script src="js/common.js" charset="utf-8"></script>
+<script src="js/view.js" charset="utf-8"></script>
+</body>
+</html>
