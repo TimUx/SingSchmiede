@@ -3,3 +3,11 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+# Eigene, urheberrechtlich geschützte Liedtexte (nur lokal, nicht veröffentlichen)
+lieder-privat/
+
+# Erklärvideo: nur Skripte + Sprechertext ins Repo, keine erzeugten Dateien
+video/audio/
+video/*.mp4
+video/*.srt
