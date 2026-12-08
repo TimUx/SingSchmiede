@@ -2,180 +2,135 @@
 
 **Freie Open-Source-Software für Adventssingen, Mitsingabende und Lagerfeuerrunden.**
 
-Liedtexte im Tempo auf Beamer und Bühnenmonitor – ohne Installation, läuft unter **Windows und Linux**
-in **Chrome, Chromium oder Edge**. (Firefox kann kein Web-MIDI und keine Bildschirmzuordnung.)
+Liedtexte im Tempo auf Beamer und Bühnenmonitor – mit Akkorden und Griffbildern für die Gitarre,
+Tasten und Noten fürs Klavier, eingebauter Begleitmusik, Pausenbild und fertigen Liedheften als PDF.
+Ohne Installation, ohne Internet, läuft unter **Windows und Linux** in **Chrome, Chromium oder Edge**.
 
-Das Steuerpult ist der Taktgeber: Es läuft im eingestellten Tempo, die Band passt sich an.
-Der Bediener korrigiert live per DJ-Controller, Presenter oder Tastatur.
+![Steuerpult](docs/screenshots/steuerpult.png)
 
-## Starten
+| Beamer (Gesang) | Monitor Gitarre | Monitor Klavier |
+|---|---|---|
+| ![Beamer](docs/screenshots/beamer.png) | ![Gitarre](docs/screenshots/gitarre.png) | ![Klavier](docs/screenshots/klavier.png) |
 
-- **Windows:** `start-windows.bat` doppelklicken (öffnet Edge im App-Modus)
-- **Linux:** `./start-linux.sh` (sucht Chrome/Chromium/Edge)
-- oder einfach `index.html` in Chrome/Edge öffnen
+| Pausenbildschirm | Liedheft · Gitarrenheft · Klavierheft (PDF) |
+|---|---|
+| ![Pausenbild](docs/screenshots/pause.png) | ![Liedhefte](docs/screenshots/hefte.png) |
 
-## Zwei Bildschirme
+## Funktionen
 
-1. Beamer per HDMI, Monitor per USB-C/DisplayPort anschließen, in Windows/Linux als **erweiterten** Desktop einrichten.
-2. Im Steuerpult **„Bildschirme erkennen“** klicken und Zugriff erlauben.
-3. Bei *Gesang* den Beamer, bei *Gitarre* den Monitor wählen → **Öffnen**.
-4. Im neuen Fenster einmal klicken (oder `F`) → Vollbild.
+- **Steuerpult als Taktgeber:** Der Text läuft im eingestellten Tempo mit und lässt sich live per Tastatur oder Presenter
+  korrigieren (Zeile vor/zurück, Abschnitt anspringen oder wiederholen, Tap-Tempo, Transponieren).
+- **Beamer:** große Schrift, mitlaufende Markierung, nächste Zeilen zum Vorauslesen, Einzählen.
+- **Gitarren-Monitor:** aktueller und nächster Akkord mit Griffbild und Countdown, Anschlagmuster, Text mit Akkorden.
+- **Klavier-Monitor:** Akkorde als Tasten-Bild, Notenzeile mit der gerade gesungenen Note.
+- **🎹 Begleitung / 🎶 Musik:** SingSchmiede spielt selbst – nur Akkorde oder das ganze Lied mit Melodie
+  (über die Laptop-Lautsprecher oder ein MIDI-Keyboard).
+- **Liederbuch und Veranstaltungen** mit eigenem Programm, **Pausenbildschirm** mit Adventskranz und Programm.
+- **Liedhefte als PDF** für Sänger, Gitarre und Klavier.
+- **16 gemeinfreie Weihnachtslieder** mit Akkorden und Melodie sind dabei.
+- Lieder im offenen **ChordPro-Format**; „Akkorde über dem Text“ von Webseiten wird automatisch umgewandelt.
 
-Ohne Bildschirmerkennung: Fenster öffnen, auf den Bildschirm ziehen, klicken.
-Das Steuerpult-Fenster sichtbar lassen (nicht minimieren), es ist die Uhr.
+## Installation
 
-## Ansichten
+SingSchmiede ist eine reine HTML/JavaScript-Anwendung – es muss nichts installiert werden.
 
-**Gesang (Beamer):** vorige Zeile, aktuelle Zeile mit mitlaufender Markierung, die nächsten zwei Zeilen
-zum Vorauslesen. In Instrumentalteilen ein Fortschrittsbalken. Abschnittsname oben, Einzählen groß.
+**Voraussetzungen**
 
-**Gitarre (Monitor):** aktueller und nächster Akkord mit Griffbild und Countdown („in 2 Schlägen“,
-gelb kurz vor dem Wechsel), Anschlagmuster mit laufender Zählzeit, BPM, Takt, Schlag-Punkte,
-kompletter Text mit Akkorden (mitscrollend) und Ablaufleiste des Songs.
+- Windows 10/11 oder Linux
+- **Google Chrome, Chromium oder Microsoft Edge** in einer aktuellen Version.
+  Firefox funktioniert eingeschränkt: kein Web-MIDI und keine automatische Bildschirmzuordnung.
+- Für Liederabende: ein Beamer und optional ein oder zwei Bühnenmonitore, als *erweiterter* Desktop eingerichtet
 
-## Liederbuch und Programm
+**Herunterladen**
 
-- **Liederbuch:** alle Lieder an einem Ort. Suche nach Titel, Interpret oder Textstelle.
-  Neue Lieder anlegen, `.cho`/`.txt`-Dateien laden (auch per Drag & Drop), einzeln exportieren.
-- **Veranstaltungen:** beliebig viele, z. B. „Adventssingen 2026“ oder „Mitsingabend Sommerfest“ –
-  jede mit Name, Datum und eigenem **Programm**. Lieder im Liederbuch mit **+** ins Programm setzen,
-  Reihenfolge per Ziehen ändern, mit **✕** entfernen. Mit **⧉** eine Veranstaltung als Vorlage kopieren.
-- **N / P** (oder MIDI) springt zum nächsten / vorigen Lied im Programm.
-- Am Liedende zeigt der Beamer **„Als Nächstes: …“**, der Gitarrenmonitor ebenfalls.
+- **Als ZIP:** auf GitHub **Code → Download ZIP** wählen und entpacken.
+- **Mit Git:**
 
-## Liedhefte als PDF
+  ```bash
+  git clone https://github.com/TimUx/SingSchmiede.git
+  ```
 
-Im Tab **Programm** gibt es zwei Hefte für die ganze Veranstaltung:
+**Starten**
 
-- **📄 Liedheft** – für alle, die singen: Titelseite mit Inhaltsverzeichnis, dann alle Lieder
-  nur mit Text, groß gesetzt. Refrains sind eingerückt, Wiederholungen stehen als „wie oben“ da.
-- **🎸 Gitarrenheft** – für die Begleitung: Übersicht mit Tonart, Kapo, Tempo, Takt und Dauer,
-  dann ein Lied pro Seite mit Akkorden über den Silben, Griffbildern aller Akkorde,
-  Anschlagmuster und der Zeilenlänge in Takten (lange Lieder automatisch zweispaltig).
+| System | So geht's |
+|---|---|
+| Windows | `start-windows.bat` doppelklicken – öffnet Chrome bzw. Edge im App-Modus |
+| Linux | `./start-linux.sh` ausführen – sucht Chrome, Chromium, Edge oder Brave |
+| beliebig | `index.html` in Chrome oder Edge öffnen |
 
-Im **Liederbuch** gibt es dasselbe für das gewählte Lied (**Textblatt** / **Gitarrenblatt**);
-das Gitarrenblatt nimmt dabei die aktuelle Transposition mit.
+Alle Daten (Liederbuch, Veranstaltungen, Einstellungen) speichert der Browser lokal auf dem Rechner.
 
-Es öffnet sich der Druckdialog des Browsers: als Ziel **„Als PDF speichern“** wählen
-(oder direkt drucken). Tipp: „Kopf- und Fußzeilen“ ausschalten – die Seitenzahlen setzt
-SingSchmiede selbst.
+**Aktualisieren:** neue Version herunterladen bzw. `git pull` – die Daten im Browser bleiben erhalten.
+Zur Sicherheit vorher **Liederbuch → 💾 Sicherung speichern**.
 
-## Mitgelieferte Lieder
+## Quickstart
 
-Im Ordner [`lieder/`](lieder/) liegen gemeinfreie Advents- und Weihnachtslieder (Texter und Komponisten
-seit über 70 Jahren verstorben). Beim ersten Start landen sie automatisch im Liederbuch, später holt
-**Liederbuch → 🎄 Mitgelieferte Lieder** fehlende wieder hinein.
+In fünf Minuten zum ersten Mitsingen:
 
-Alle Jahre wieder · Leise rieselt der Schnee · Schneeflöckchen, Weißröckchen · Lasst uns froh und munter sein ·
-Kling, Glöckchen, klingelingeling · Jingle Bells (englisch) · O Tannenbaum · Süßer die Glocken nie klingen ·
-Fröhliche Weihnacht überall · Macht hoch die Tür · Tochter Zion · Es ist ein Ros entsprungen · Kommet, ihr Hirten ·
-Ihr Kinderlein, kommet · O du fröhliche · Stille Nacht, heilige Nacht
+1. **Starten** (siehe oben). Beim ersten Start sind die mitgelieferten Weihnachtslieder schon im Liederbuch.
+2. **Programm zusammenstellen:** im Tab **Programm** eine Veranstaltung anlegen (Name, Datum).
+   Im Tab **Liederbuch** Lieder mit **+** ins Programm setzen, die Reihenfolge per Ziehen ändern.
+3. **Bildschirme verbinden:** Beamer anschließen, in der Karte **Bildschirme** auf **„Bildschirme erkennen“** klicken,
+   bei *Gesang* den Beamer wählen und **Öffnen**. Ebenso *Gitarre* bzw. *Klavier* auf dem Bühnenmonitor.
+   Im neuen Fenster einmal klicken, dann läuft es im Vollbild.
+4. **Lied starten:** Lied im Programm anklicken und **Leertaste** drücken – ein Takt wird eingezählt, dann läuft der Text.
+   Mit **+ / −** das Tempo anpassen, mit **← / →** Zeilen springen, mit **N** zum nächsten Lied.
+5. **Pause:** **W** zeigt das Pausenbild mit dem Programm, **B** macht den Beamer schwarz.
 
-> **Akkorde, Tempo und Zeilenlängen sind ein Vorschlag** (Gitarre in D bzw. G). Vor dem ersten Einsatz
-> mit dem Gitarristen einmal durchspielen und im Editor anpassen – Tonart notfalls per *Transponieren*.
+Ohne Band? Oben **🎶 Musik** einschalten (Taste **M**) – dann spielt SingSchmiede das Lied mit Melodie.
 
-Nach Änderungen an `lieder/*.cho` die eingebaute Liste neu erzeugen: `python3 tools/lieder-bundle.py`
+Vor dem Abend: **📄 Liedheft (PDF)** für alle und **🎸 Gitarrenheft** bzw. **🎹 Klavierheft** für die Musiker drucken.
 
-### Geschützte Lieder (z. B. Rolf Zuckowski)
-
-Die GEMA-Lizenz einer Veranstaltung erlaubt das **Aufführen**, aber nicht das Veröffentlichen der Liedtexte.
-Geschützte Texte deshalb nur lokal im Ordner `lieder-privat/` ablegen – er ist per `.gitignore` vom Repo
-ausgeschlossen – und in der App über **Dateien laden** ins Liederbuch holen. Für die Projektion der Texte
-auf eine Leinwand beim Verlag bzw. über die üblichen Liedtext-Lizenzen klären, was nötig ist.
-
-## Pausenbildschirm
-
-Mit **W** (oder dem Button / MIDI) erscheint auf dem Beamer statt des Textes ein Pausenbild:
-
-- **Motiv:** *Advent* (Adventskranz mit flackernden Kerzen und Schneefall), *Winter* (nur Schnee) oder *Schlicht*
-- **Kerzen:** automatisch nach dem Datum der Veranstaltung (1. bis 4. Advent) oder fest 0–4
-- **Text**, z. B. „Gleich geht's weiter …“ oder „Glühwein gibt's am Stand“
-- **Programm:** „Als Nächstes“ groß und die Liste der Lieder (schon gesungene ausgegraut)
-- **Logo** des Vereins (wird automatisch verkleinert)
-
-**B** (Beamer schwarz) hat Vorrang vor dem Pausenbild.
-
-## Song-Format (ChordPro)
-
-```
-{title: Am Lagerfeuer}
-{artist: Beispiel}
-{tempo: 92}            Tempo in BPM
-{time: 4/4}            Taktart
-{key: G}               Tonart (Anzeige)
-{capo: 2}              Kapodaster (Anzeige)
-{strum: D-DU-UDU}      Anschlag: D=ab, U=auf, x=Dämpfer, -=Pause (8 Zeichen = Achtel in 4/4)
-{bars: 2}              Standardlänge jeder Zeile in Takten   (oder {beats: 8} in Schlägen)
-{pickup: 1}            Länge eines Auftakts in Schlägen (Standard 1, 0 = aus)
-
-{start_of_verse}                          Abschnitte: verse, chorus, bridge, part: Name
-[G]Die Sonne sinkt, der [D]Himmel glüht,     Akkorde teilen sich die Zeile gleichmäßig
-[Em:6]Und wenn die Glut ver[C:2]geht,        [Akkord:N] = Akkord dauert N Schläge
-[G:1T]bleibt, was wir ge[D:1T]sungen haben   [Akkord:1T] = 1 Takt
-und [C]steigt mit in die [D]Flammen.         Text vor dem 1. Akkord = Auftakt
-[C]erst leise, dann ganz [D]laut  @4         @N  = Zeile dauert N Schläge
-[G] [D] [Em] [C] @4T                         @NT = N Takte · nur Akkorde = Instrumental
-{end_of_verse}
-
-{chorus}                                  wiederholt den letzten Refrain
-{pause: 8}                                8 Schläge Pause
-```
-
-### Wie lange dauert was?
-
-- **Zeilenlänge:** `@N` / `@NT` an der Zeile › sonst Summe der Akkord-Längen (wenn alle angegeben) › sonst `{bars}`/`{beats}` › sonst 2 Takte.
-- **Akkorde ohne Länge** teilen sich, was übrig bleibt, gleichmäßig. Ohne jede Angabe: 2 Akkorde in 2 Takten = je 1 Takt.
-- **Auftakt:** Steht Text vor dem ersten Akkord (`und [C]steigt …`), wird er in den letzten Schlägen der
-  vorigen Zeile gesungen – die Zeile erscheint auf dem Beamer entsprechend früher, der Akkord kommt pünktlich auf die 1.
-- `{bars}`, `{beats}`, `{strum}` und `{pickup}` gelten ab der Stelle, an der sie stehen.
-
-### Songs von Akkord-Webseiten übernehmen
-
-Das übliche Format „Akkorde in einer Zeile über dem Text“ wird automatisch erkannt:
-
-```
-[Verse 1]
-G                    D
-Die Sonne sinkt, der Himmel glüht,
-```
-
-Beim **Dateien laden** wird es direkt umgewandelt; eingefügten Text wandelt der Button
-**„Akkorde über Text → ChordPro“** im Editor um. Danach nur noch `{tempo: …}` und bei Bedarf Längen ergänzen.
-
-- Abschnitte gehen als `{start_of_…}`, als Überschriftzeile `[Refrain]` oder `{c: Strophe 2}`.
-- Deutsche Notation mit `H` wird erkannt (dann ist `B` = B♭).
-
-## Bedienung
+## Tastatur
 
 | Taste | Funktion |
 |---|---|
-| Leertaste | Start / Pause (Start an Zeilenanfang mit 1 Takt Einzählen) |
-| → / Bild↓ | nächste Zeile (funktioniert mit Presentern) |
-| ← / Bild↑ | Zeile zurück |
-| ↓ / ↑ | nächster / vorheriger Abschnitt |
-| 1 – 9 | Abschnitt direkt anspringen |
-| R | Zeile neu · Pos1 = Songanfang |
-| + / − / T | Tempo ±1 / Tap-Tempo |
-| L | aktuellen Abschnitt wiederholen (z. B. Refrain ad lib.) |
-| W | Pausenbild an/aus |
-| B | Beamer schwarz |
-| E / K | Einzählen / Klick-Ton an/aus |
-| N / P | nächstes / voriges Lied im Programm |
+| Leertaste | Start / Pause |
+| → / ← (Bild↓ / Bild↑) | Zeile vor / zurück (auch mit Presenter) |
+| ↓ / ↑ · 1 – 9 | Abschnitt vor / zurück · Abschnitt direkt |
+| R · Pos1 | Zeile neu · Songanfang |
+| + / − · T | Tempo ±1 · Tap-Tempo |
+| L | aktuellen Abschnitt wiederholen |
+| W · B | Pausenbild · Beamer schwarz |
+| I · M | Begleitung (nur Akkorde) · Musik mit Melodie |
+| N · P | nächstes · voriges Lied im Programm |
 
-Sprünge während des Spielens laufen sofort im Takt weiter – praktisch, wenn die Band umdisponiert.
+## Dokumentation
 
-## DJ-Controller (MIDI)
+Das **[Benutzerhandbuch](docs/BENUTZERHANDBUCH.md)** erklärt alles im Detail: das Steuerpult, Bildschirme einrichten,
+Live-Bedienung, die Ansichten, Begleitung und Musik (mit MIDI), Pausenbildschirm, PDF-Hefte,
+das Song-Format mit Akkorden und Melodie, Datensicherung und Hilfe bei Problemen.
 
-1. Controller per USB anstecken, **„MIDI aktivieren“** klicken und erlauben.
-2. Bei einer Funktion **„Lernen“** klicken, dann das gewünschte Pad/den Button drücken.
-3. Zuordnungen werden gespeichert. Funktioniert mit jedem Controller (Noten und CC-Buttons).
+## Eigene Lieder
 
-## Daten und Sicherung
+Lieder sind einfache Textdateien im [ChordPro-Format](docs/BENUTZERHANDBUCH.md#10-lieder-schreiben-chordpro-format):
 
-Liederbuch, Veranstaltungen, Pausenbild-Einstellungen und MIDI-Belegung werden im Browser gespeichert
-(pro Browser und Rechner). Unter **Liederbuch → 💾 Sicherung speichern** entsteht eine `.json`-Datei mit allem;
-**📂 Sicherung laden** liest sie wieder ein und führt sie mit dem Bestand zusammen. So kommen Lieder und Programme
-auf einen anderen Laptop – und gehen nicht verloren, wenn der Browser-Speicher gelöscht wird.
+```
+{title: Alle Jahre wieder}
+{tempo: 92}
+{time: 4/4}
+{key: D}
+
+{start_of_verse}
+[D:4]Alle Jahre [A7:2]wie[D:2]der
+>a'4 a' h' a' g'2 fis'2
+{end_of_verse}
+```
+
+Akkorde stehen in eckigen Klammern vor der Silbe (`:4` = Dauer in Schlägen), die optionale `>`-Zeile darunter
+ist die Melodie. Die mitgelieferten Lieder in [`lieder/`](lieder/) sind gute Beispiele.
+
+**Urheberrecht:** Mitgeliefert werden nur gemeinfreie Lieder. Geschützte Texte (z. B. von Rolf Zuckowski) gehören
+in den Ordner `lieder-privat/` – er ist per `.gitignore` vom Repo ausgeschlossen – und werden über **Dateien laden**
+ins Liederbuch geholt. Die GEMA-Lizenz einer Veranstaltung erlaubt das Aufführen, nicht aber das Veröffentlichen der Liedtexte.
+
+## Für Entwickler
+
+- Reines HTML/CSS/JavaScript ohne Build-Schritt und ohne Abhängigkeiten; klassische Skripte, damit alles auch über `file://` läuft.
+- `index.html` + `js/control.js`: Steuerpult · `view.html` + `js/view.js`: Anzeigefenster ·
+  `js/common.js`: Parser, Griffbilder, Noten · `js/backing.js`: Begleitung und Musik · `js/print.js`: PDF-Hefte.
+- Nach Änderungen an `lieder/*.cho` die eingebaute Liste neu erzeugen: `python3 tools/lieder-bundle.py`
+- `video/`: Skripte für das Erklärvideo (Aufnahme mit Playwright, Sprechertext).
 
 ## Lizenz
 
