@@ -1,14 +1,16 @@
-/* SingSchmiede – Anzeige (Gesang für Beamer oder Gitarre für Bühnenmonitor) */
+/* SingSchmiede – Anzeige (Gesang für Beamer, Gitarre oder Klavier für Bühnenmonitore) */
 (function () {
   'use strict';
   const P = new URLSearchParams(location.search);
-  const MODE = P.get('mode') === 'guitar' ? 'guitar' : 'sing';
+  const MODE = ['guitar', 'piano'].includes(P.get('mode')) ? P.get('mode') : 'sing';
+  const INSTR = MODE !== 'sing';  // Instrumenten-Monitor (Gitarre oder Klavier)
   const PREVIEW = P.has('preview');
   const $ = id => document.getElementById(id);
   const esc = BT.esc;
   document.body.classList.add('mode-' + MODE);
   if (PREVIEW) document.body.classList.add('preview');
-  document.title = (MODE === 'guitar' ? 'Gitarre' : 'Gesang') + ' – SingSchmiede';
+  if (INSTR) document.body.classList.add('mode-instr');
+  document.title = { sing: 'Gesang', guitar: 'Gitarre', piano: 'Klavier' }[MODE] + ' – SingSchmiede';
 
   /* ---------- Verbindung zum Steuerpult ---------- */
   const host = () => window.opener || (window.parent !== window ? window.parent : null);
@@ -16,7 +18,7 @@
   let song = null, st = null, ev = null;
   window.addEventListener('message', e => {
     const m = e.data || {};
-    if (m.type === 'song' && m.song) { song = m.song; onSong(); }
+    if (m.type === 'song' && m.song) { song = MODE === 'piano' ? BT.concertSong(m.song) : m.song; onSong(); }
     else if (m.type === 'state' && m.state) st = m.state;
     else if (m.type === 'event' && m.event) { ev = m.event; curIdx = -99; pauseKey = ''; }
   });
@@ -61,10 +63,11 @@
   /* ---------- Song wechselt ---------- */
   let curIdx = -99, evIdx = -99, lineEls = [], chordEls = [], words = [], dots = [], strumEls = [], strumKey = '';
   let structEls = [], needle = null, secIdx = -99, lastCount = -1, pauseKey = '';
+  let melEls = {}, melIdx = -1, melKey = null;
 
   function onSong() {
     curIdx = -99; evIdx = -99; secIdx = -99; strumKey = '';
-    if (MODE === 'guitar') buildGuitar();
+    if (INSTR) buildGuitar();
   }
 
   /* ---------- Hauptschleife ---------- */
@@ -167,11 +170,15 @@
         });
       }
       const len = l.instrumental ? `<span class="len">${+(l.beats / song.bpb).toFixed(1)} Takte</span>` : '';
-      html += `<div class="g-line${l.instrumental ? ' instr' : ''}" data-i="${i}">${h}${len}</div>`;
+      const staff = MODE === 'piano' && l.melody && l.melody.length ? `<div class="g-staff">${BT.staffSVG(l, song)}</div>` : '';
+      html += `<div class="g-line${l.instrumental ? ' instr' : ''}" data-i="${i}">${staff}${h}${len}</div>`;
     });
     box.innerHTML = html;
     lineEls = [...box.querySelectorAll('.g-line')];
     chordEls = [...box.querySelectorAll('.ck[data-ev]')];
+    melEls = {};
+    box.querySelectorAll('.mn').forEach(el => { melEls[el.dataset.i] = el; });
+    melIdx = -1; melKey = null;
 
     $('gTitle').textContent = song.title + (song.artist ? ' – ' + song.artist : '');
     $('gDots').innerHTML = Array.from({ length: song.bpb }, (_, i) => `<i class="${i === 0 ? 'acc' : ''}"></i>`).join('');
@@ -189,7 +196,7 @@
     if (nameEl.dataset.name === (name || '')) return;
     nameEl.dataset.name = name || '';
     nameEl.textContent = name || '–';
-    diagEl.innerHTML = name ? BT.chordDiagram(name, song.german) : '';
+    diagEl.innerHTML = !name ? '' : MODE === 'piano' ? BT.pianoSVG(name, song.german) : BT.chordDiagram(name, song.german);
   }
 
   function renderStrum(pattern, raw, active) {
@@ -204,8 +211,10 @@
         if (per === 1) return String(i + 1);
         return '';
       };
-      const sym = c => ({ D: '↓', d: '↓', U: '↑', u: '↑', X: '✕', x: '✕' }[c] || '·');
-      el.innerHTML = '<div class="g-lbl">Anschlag</div><div class="strum-row">' + pattern.split('').map((c, i) =>
+      const sym = MODE === 'piano'
+        ? c => ({ D: '●', d: '●', U: '•', u: '•', X: '✕', x: '✕' }[c] || '·')
+        : c => ({ D: '↓', d: '↓', U: '↑', u: '↑', X: '✕', x: '✕' }[c] || '·');
+      el.innerHTML = `<div class="g-lbl">${MODE === 'piano' ? 'Rhythmus' : 'Anschlag'}</div><div class="strum-row">` + pattern.split('').map((c, i) =>
         `<div class="sl${/[-.]/.test(c) ? ' rest' : ''}"><span class="a">${sym(c)}</span><span class="c">${per === 4 && i % 4 === 0 ? i / 4 + 1 : lab(i)}</span></div>`
       ).join('') + '</div>';
       strumEls = [...el.querySelectorAll('.sl')];
@@ -227,10 +236,12 @@
     dots.forEach((d, i) => d.classList.toggle('on', active && i === inBar));
     const flags = [];
     if (song.capo) flags.push(`Capo ${song.capo}`);
+    if (song.capoShift) flags.push(`klingend (Gitarre mit Capo ${song.capoShift})`);
     if (st.transpose) flags.push(`Transp. ${st.transpose > 0 ? '+' : ''}${st.transpose}`);
     if (song.key) flags.push(`Tonart ${song.key}`);
     const nx = b >= total - 1e-6 ? nextItem() : null;
-    const info = flags.map(esc).join(' · ') + (st.loop ? '<span class="flag loop">⟲ Wiederholen</span>' : '') +
+    const info = flags.map(esc).join(' · ') + (st.backing ? '<span class="flag bk">🎹 Begleitung läuft</span>' : '') + (st.music ? '<span class="flag bk">🎶 Musik läuft</span>' : '') +
+      (st.loop ? '<span class="flag loop">⟲ Wiederholen</span>' : '') +
       (st.blackout ? '<span class="flag">Beamer aus</span>' : '') +
       (st.pauseScreen && !st.blackout ? '<span class="flag pzflag">☕ Pausenbild</span>' : '') +
       (nx ? `<span class="flag next">Als Nächstes: ${esc(nx.title)}</span>` : '');
@@ -280,6 +291,25 @@
     }
     if ($('gNextIn').textContent !== inTxt) $('gNextIn').textContent = inTxt;
     $('gNextBox').classList.toggle('soon', soon);
+
+    // Melodie (Klavier): aktuelle Note in der Notenzeile und auf der Klaviatur
+    if (MODE === 'piano' && song.melody && song.melody.length) {
+      const M = song.melody;
+      let lo = 0, hi = M.length - 1, mi = -1;
+      while (lo <= hi) { const m = (lo + hi) >> 1; if (M[m].b <= b + 1e-6) { mi = m; lo = m + 1; } else hi = m - 1; }
+      if (mi >= 0 && (counting || b >= M[mi].b + M[mi].d)) mi = -1;
+      if (mi !== melIdx) {
+        if (melEls[melIdx]) melEls[melIdx].classList.remove('on');
+        melIdx = mi;
+        if (melEls[mi]) melEls[mi].classList.add('on');
+      }
+      const key = mi >= 0 ? $('gNowDiag').querySelector(`[data-n="${M[mi].n}"]`) : null;
+      if (key !== melKey) {
+        if (melKey) melKey.classList.remove('mel');
+        melKey = key;
+        if (key) key.classList.add('mel');
+      }
+    }
 
     // Anschlag
     const line = L[Math.min(Math.max(li, 0), L.length - 1)];

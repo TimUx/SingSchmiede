@@ -1,29 +1,41 @@
 {title: Ihr Kinderlein, kommet}
 {artist: Text: Christoph von Schmid · Melodie: Johann Abraham Peter Schulz}
-{tempo: 120}
-{time: 3/4}
+{tempo: 96}
+{time: 2/4}
 {key: D}
-{strum: D-D-D-}
+{strum: D-D-}
 {bars: 4}
-{pickup: 1}
+{pickup: 0.5}
 
 {start_of_verse}
-Ihr [D:6]Kinderlein, kommet, o [A:3]kommet doch [D:3]all!
-Zur [D:6]Krippe her kommet in [A:3]Bethlehems [D:3]Stall
-und [G:3]seht, was in [D:3]dieser hoch[A:3]heiligen [D:3]Nacht
-der [G:3]Vater im [D:3]Himmel für [A:3]Freude uns [D:3]macht.
+Ihr [D:4]Kinderlein, kommet, o [A7:2]kommet doch [D:2]all!
+>a'8 a'4 fis'8 a'8 a'4 fis'8 a'8 g'4 e'8 g'8 fis'4 r8
+Zur [D:4]Krippe her kommet in [A7:2]Bethlehems [D:2]Stall
+>a'8 a'4 fis'8 a'8 a'4 fis'8 a'8 g'4 e'8 g'8 fis'4 r8
+und [A7:4]seht, was in dieser hoch[D:2]heiligen [G:2]Nacht
+>fis'8 e'4 e'8 e'8 g'4 g'8 g'8 fis'4 fis'8 fis'8 h'4 r8
+der [D:4]Vater im Himmel für [A7:2]Freude uns [D:2]macht.
+>h'8 a'4 a'8 a'8 d''4 a'8 fis'8 g'4 e'8 cis'8 d'4.
 {end_of_verse}
 
 {start_of_verse}
-O [D:6]seht in der Krippe im [A:3]nächtlichen [D:3]Stall,
-seht [D:6]hier bei des Lichtleins hell [A:3]glänzendem [D:3]Strahl
-in [G:3]reinlichen [D:3]Windeln das [A:3]himmlische [D:3]Kind,
-viel [G:3]schöner und [D:3]holder, als [A:3]Engel es [D:3]sind.
+O [D:4]seht in der Krippe im [A7:2]nächtlichen [D:2]Stall,
+>a'8 a'4 fis'8 a'8 a'4 fis'8 a'8 g'4 e'8 g'8 fis'4 r8
+seht [D:4]hier bei des Lichtleins hell [A7:2]glänzendem [D:2]Strahl
+>a'8 a'4 fis'8 a'8 a'4 fis'8 a'8 g'4 e'8 g'8 fis'4 r8
+in [A7:4]reinlichen Windeln das [D:2]himmlische [G:2]Kind,
+>fis'8 e'4 e'8 e'8 g'4 g'8 g'8 fis'4 fis'8 fis'8 h'4 r8
+viel [D:4]schöner und holder, als [A7:2]Engel es [D:2]sind.
+>h'8 a'4 a'8 a'8 d''4 a'8 fis'8 g'4 e'8 cis'8 d'4.
 {end_of_verse}
 
 {start_of_verse}
-Da [D:6]liegt es, das Kindlein, auf [A:3]Heu und auf [D:3]Stroh;
-Ma[D:6]ria und Josef be[A:3]trachten es [D:3]froh;
-die [G:3]redlichen [D:3]Hirten knien [A:3]betend da[D:3]vor,
-hoch [G:3]oben schwebt [D:3]jubelnd der [A:3]Engelein [D:3]Chor.
+Da [D:4]liegt es, das Kindlein, auf [A7:2]Heu und auf [D:2]Stroh;
+>a'8 a'4 fis'8 a'8 a'4 fis'8 a'8 g'4 e'8 g'8 fis'4 r8
+Ma[D:4]ria und Josef be[A7:2]trachten es [D:2]froh;
+>a'8 a'4 fis'8 a'8 a'4 fis'8 a'8 g'4 e'8 g'8 fis'4 r8
+die [A7:4]redlichen Hirten knien [D:2]betend da[G:2]vor,
+>fis'8 e'4 e'8 e'8 g'4 g'8 g'8 fis'4 fis'8 fis'8 h'4 r8
+hoch [D:4]oben schwebt jubelnd der [A7:2]Engelein [D:2]Chor.
+>h'8 a'4 a'8 a'8 d''4 a'8 fis'8 g'4 e'8 cis'8 d'4.
 {end_of_verse}

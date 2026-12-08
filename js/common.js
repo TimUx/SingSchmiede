@@ -48,6 +48,64 @@
       (c.bass != null ? '/' + noteName(c.bass + semi, false, german) : '');
   }
 
+  // Töne eines Akkords: Intervalle (Halbtöne über dem Grundton)
+  function chordTones(name, german) {
+    const c = parseChord(name, german);
+    if (!c) return null;
+    let q = c.quality.replace(/[()]/g, '');
+    const iv = [0];
+    const dim = /dim|°/.test(q), half = /m7b5|ø/.test(q), aug = /aug|\+/.test(q);
+    const minor = !dim && /^(m(?!aj)|min)/.test(q) || half;
+    if (/sus2/.test(q)) iv.push(2); else if (/sus/.test(q)) iv.push(5); else iv.push(minor || dim ? 3 : 4);
+    iv.push(dim || half ? 6 : aug ? 8 : 7);
+    const q7 = q.replace(/add\d+/, '');   // add9 ist keine Septime
+    if (/maj7|M7|j7|maj9|Δ/.test(q7)) iv.push(11);
+    else if (/dim7|°7/.test(q7)) iv.push(9);
+    else if (/7|9|11|13/.test(q7)) iv.push(10);
+    else if (/6/.test(q7)) iv.push(9);
+    if (/9|add9|add2/.test(q)) iv.push(14);
+    return { root: c.root, bass: c.bass != null ? c.bass : c.root, iv };
+  }
+
+  // Klavier-Lage: rechte Hand um das eingestrichene C, linke Hand Basston (MIDI-Nummern)
+  function chordVoicing(name, german) {
+    const t = chordTones(name, german);
+    if (!t) return null;
+    let base = 60 + t.root;
+    if (base > 65) base -= 12;          // Grundton zwischen F3 und F4 halten
+    const notes = t.iv.map(i => base + (i >= 12 ? i - 12 : i)).sort((a, b) => a - b);
+    let bass = 36 + t.bass;              // C2 …
+    if (bass < 40) bass += 12;           // … nicht tiefer als E2
+    return { bass, notes, fifth: bass + 7 > 55 ? bass - 5 : bass + 7 };
+  }
+
+  // Klaviatur C2 … A5 mit markierten Tasten: rechte Hand (Akkord) + Basston der linken Hand
+  function pianoSVG(name, german, opts) {
+    const v = chordVoicing(name, german);
+    if (!v) return '';
+    const lo = 36, hi = 81;              // C2 … A5
+    const showBass = !opts || opts.bass !== false;
+    const blackOf = n => [1, 3, 6, 8, 10].includes(mod(n, 12));
+    const whites = [];
+    for (let n = lo; n <= hi; n++) if (!blackOf(n)) whites.push(n);
+    const W = 12, H = 52, BW = 8, BH = 32;
+    const xOf = n => whites.indexOf(n) * W;
+    const on = new Set(v.notes);
+    let s = `<svg viewBox="-1 -1 ${whites.length * W + 2} ${H + 2}" class="piano-svg">`;
+    for (const n of whites) {
+      const cls = on.has(n) ? 'k w on' : showBass && n === v.bass ? 'k w bass' : 'k w';
+      s += `<rect x="${xOf(n)}" y="0" width="${W}" height="${H}" rx="1.5" class="${cls}" data-n="${n}"/>`;
+    }
+    for (let n = lo; n <= hi; n++) {
+      if (!blackOf(n)) continue;
+      const x = xOf(n - 1) + W - BW / 2;
+      const cls = on.has(n) ? 'k b on' : showBass && n === v.bass ? 'k b bass' : 'k b';
+      s += `<rect x="${x}" y="0" width="${BW}" height="${BH}" rx="1" class="${cls}" data-n="${n}"/>`;
+    }
+    if (whites.includes(60)) s += `<circle cx="${xOf(60) + W / 2}" cy="${H - 6}" r="1.6" class="mid-c"/>`;
+    return s + '</svg>';
+  }
+
   // Griffbilder (internationale Namen, tiefe E-Saite links)
   const SHAPES = {
     C: 'x32010', Cm: 'x35543', C7: 'x32310', Cmaj7: 'x32000', Cadd9: 'x32033', Csus4: 'x33010',
@@ -142,9 +200,9 @@
   function parseSong(src) {
     src = cleanText(src);
     const song = {
-      title: 'Ohne Titel', artist: '', bpm: 100, bpb: 4, time: '4/4', capo: 0, key: '', strum: '',
+      title: 'Ohne Titel', artist: '', bpm: 100, bpb: 4, den: 4, time: '4/4', capo: 0, key: '', strum: '',
       german: /\[H/.test(src) || /\{\s*notation\s*:\s*(de|deutsch|german)/i.test(src),
-      sections: [], lines: [], chordEvents: [], totalBeats: 0, warnings: []
+      sections: [], lines: [], chordEvents: [], melody: [], totalBeats: 0, warnings: []
     };
     src = convertChordsOverLyrics(src);
     let defBeats = null, defBars = null, pickup = 1, strum = '', sec = null, verseNo = 0, inTab = false;
@@ -185,8 +243,10 @@
       // Text vor dem ersten Akkord = Auftakt (wird vor dem Zeilenbeginn gesungen)
       const pk = !instrumental && chords.length && chords[0].pos > 0 && text.slice(0, chords[0].pos).trim() ? pickup : 0;
       if (!sec) newSec(instrumental && !song.sections.length ? 'intro' : 'part', '', false);
-      sec.lines.push({ text: text.trim() ? text.replace(/\s+$/, '') : text, chords, beats, instrumental, strum, pickup: pk });
+      lastLine = { text: text.trim() ? text.replace(/\s+$/, '') : text, chords, beats, instrumental, strum, pickup: pk };
+      sec.lines.push(lastLine);
     };
+    let lastLine = null;
 
     for (const raw of src.replace(/\r/g, '').split('\n')) {
       const t = raw.trim();
@@ -203,7 +263,7 @@
           case 'tempo': song.bpm = parseFloat(val) || song.bpm; break;
           case 'time': {
             const tm = /(\d+)\s*\/\s*(\d+)/.exec(val);
-            if (tm) { song.time = tm[1] + '/' + tm[2]; song.bpb = Math.max(1, +tm[1]); }
+            if (tm) { song.time = tm[1] + '/' + tm[2]; song.bpb = Math.max(1, +tm[1]); song.den = +tm[2] || 4; }
             break;
           }
           case 'capo': song.capo = parseInt(val, 10) || 0; break;
@@ -241,6 +301,12 @@
         continue;
       }
       if (inTab) continue;
+      // Melodie zur vorigen Textzeile:  > fis'4. g'8 a'2
+      if (t.startsWith('>')) {
+        if (lastLine) lastLine.melodyRaw = (lastLine.melodyRaw ? lastLine.melodyRaw + ' ' : '') + t.slice(1).trim();
+        else song.warnings.push('Melodiezeile ohne Textzeile davor');
+        continue;
+      }
       const hm = /^\[([^\]]+)\]$/.exec(t);
       if (hm && !isChordName(hm[1])) { newSec(kindFromLabel(hm[1]), hm[1].trim(), false); continue; }
       addLine(t);
@@ -274,10 +340,165 @@
     song.lines.forEach((l, i) => {
       const next = song.lines[i + 1];
       computeAnchors(l, song.bpb, (next ? next.start : l.mstart + l.beats) - l.start);
+      // Melodie: beginnt mit der Zeile (inkl. Auftakt), Töne dürfen in die nächste Zeile hineinklingen
+      if (l.melodyRaw) {
+        const r = parseMelody(l.melodyRaw, song.den);
+        r.errors.forEach(e => song.warnings.push(`Zeile ${i + 1}: ${e}`));
+        let b = l.start;
+        l.melody = [];
+        for (const n of r.notes) {
+          if (n.n != null) { const o = { b, d: n.d, n: n.n, line: i, i: song.melody.length }; l.melody.push(o); song.melody.push(o); }
+          else l.melody.push({ b, d: n.d, rest: true, line: i });
+          b += n.d;
+        }
+        const span = (next ? next.start : l.mstart + l.beats) - l.start, len = b - l.start;
+        if (next && Math.abs(len - span) > 1e-6 && !(len > span && l.melody.length && l.melody[l.melody.length - 1].b < l.start + span))
+          song.warnings.push(`Zeile ${i + 1}: Melodie dauert ${+len.toFixed(2)} Schläge, die Zeile ${+span.toFixed(2)}`);
+      }
     });
     song.totalBeats = beat;
     return song;
   }
+
+  /* ---------- Melodie-Notation (deutsche Notennamen, Notenwerte wie LilyPond) ----------
+   * c d e f g a h · cis fis gis … (Kreuz) · es as b des ges … (Be) · c' = eingestrichenes C (C4),
+   * c'' = C5, c = C3, C = C2 · Dauer: 1 2 4 8 16, Punkt = punktiert, gilt weiter bis zur nächsten Angabe
+   * r = Pause · ~ = Haltebogen · | = Taktstrich (nur zur Übersicht)                                     */
+  const LETTER = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, h: 11, b: 10 };
+  function parseNote(tok) {
+    const m = /^([a-hA-H])((?:is)+|(?:es)+|s|#+)?([',]*)(\d+\.{0,2})?$/.exec(tok);
+    if (!m) return null;
+    const low = m[1].toLowerCase();
+    let pc = LETTER[low];
+    const acc = m[2] || '';
+    if (acc.startsWith('is')) pc += acc.length / 2;
+    else if (acc.startsWith('#')) pc += acc.length;
+    else if (acc === 's' && (low === 'a' || low === 'e')) pc -= 1;
+    else if (acc.startsWith('es')) pc -= acc.length / 2;
+    else if (acc) return null;
+    let midi = (m[1] === low ? 48 : 36) + pc;
+    for (const ch of m[3]) midi += ch === "'" ? 12 : -12;
+    return { n: midi, dur: m[4] || null };
+  }
+  function durBeats(v, den) {
+    const mm = /^(\d+)(\.{0,2})$/.exec(v);
+    if (!mm) return null;
+    let d = (den || 4) / +mm[1];
+    if (mm[2] === '.') d *= 1.5; else if (mm[2] === '..') d *= 1.75;
+    return d;
+  }
+  function parseMelody(str, den) {
+    const notes = [], errors = [];
+    let cur = '4', tie = false;
+    for (const tok of String(str).split(/\s+/)) {
+      if (!tok || tok === '|' || tok === '||') continue;
+      if (tok === '~') { tie = true; continue; }
+      let t = tok, tieAfter = false;
+      if (t.endsWith('~')) { tieAfter = true; t = t.slice(0, -1); }
+      let n = null, dur = null;
+      const rm = /^r(\d+\.{0,2})?$/.exec(t);
+      if (rm) dur = rm[1] || null;
+      else {
+        const p = parseNote(t);
+        if (!p) { errors.push(`unbekannte Note „${tok}“`); continue; }
+        n = p.n; dur = p.dur;
+      }
+      if (dur) cur = dur;
+      const d = durBeats(cur, den);
+      const prev = notes[notes.length - 1];
+      if (tie && prev && prev.n === n) prev.d += d;
+      else notes.push({ n, d });
+      tie = tieAfter;
+    }
+    return { notes, errors };
+  }
+
+  /* ---------- Notenzeile (Violinschlüssel) für Klaviermonitor und Klavierheft ---------- */
+  const SHARP_ORDER = [3, 0, 4, 1, 5, 2, 6];   // f c g d a e h (Buchstaben-Index c=0 … h=6)
+  const FLAT_ORDER = [6, 2, 5, 1, 4, 0, 3];    // h e a d g c f
+  const MAJ_ACC = { 0: 0, 7: 1, 2: 2, 9: 3, 4: 4, 11: 5, 6: 6, 5: -1, 10: -2, 3: -3, 8: -4, 1: -5 };
+  function keyAccidentals(key, german) {
+    const c = key ? parseChord(key, german) : null;
+    if (!c) return 0;
+    const minor = /^m(?!aj)/.test(c.quality);
+    return MAJ_ACC[mod(c.root + (minor ? 3 : 0), 12)];
+  }
+  // Tonhöhe → Notenlinien-Schritt + Vorzeichen, passend zur Tonart geschrieben
+  function spell(midi, acc) {
+    const pc = mod(midi, 12), oct = Math.floor(midi / 12) - 1;
+    const NAT = [0, 2, 4, 5, 7, 9, 11];
+    let letter = NAT.indexOf(pc), alt = 0;
+    if (letter < 0) {
+      if (acc < 0) { letter = NAT.indexOf(pc + 1); alt = -1; } else { letter = NAT.indexOf(pc - 1); alt = 1; }
+    }
+    let o = oct;
+    if (letter < 0) { letter = 0; alt = 0; }
+    return { step: letter + 7 * o, letter, alt };
+  }
+  function staffSVG(line, song, opts) {
+    const mel = line.melody || [];
+    if (!mel.length) return '';
+    const o = opts || {};
+    const den = song.den || 4, bpb = song.bpb;
+    const acc = keyAccidentals(song.key, song.german);
+    const keyAlt = [0, 0, 0, 0, 0, 0, 0];
+    (acc > 0 ? SHARP_ORDER : FLAT_ORDER).slice(0, Math.abs(acc)).forEach(l => { keyAlt[l] = acc > 0 ? 1 : -1; });
+    const U = o.unit || (mel.some(n => !n.rest && n.d * 4 / den < 0.99) ? 34 : 26), LS = 8;                       // Breite pro Schlag, Linienabstand
+    const top = 22, yOf = st => top + 4 * LS - (st - 30) * (LS / 2);   // e' (Schritt 30) = unterste Linie
+    const start = mel[0].b;
+    const endB = Math.max(...mel.map(n => n.b + n.d));
+    const CL = 20, keyW = CL + 10 + Math.abs(acc) * 7;   // Schlüssel + Vorzeichen
+    const W = keyW + (endB - start) * U + 8, H = top + 4 * LS + 26;
+    const X = b => keyW + (b - start) * U + 7;
+    let s = `<svg viewBox="0 0 ${W.toFixed(1)} ${H}" class="staff-svg" preserveAspectRatio="xMinYMid meet">`;
+    for (let i = 0; i < 5; i++) s += `<line x1="0" x2="${W.toFixed(1)}" y1="${top + i * LS}" y2="${top + i * LS}" class="sl"/>`;
+    s += `<text x="1" y="${yOf(30) + 7}" class="clef">𝄞</text>`;
+    // Vorzeichen
+    const sharpSteps = [38, 35, 39, 36, 33, 37, 34], flatSteps = [34, 37, 33, 36, 32, 35, 31];
+    for (let i = 0; i < Math.abs(acc); i++) {
+      const y = yOf((acc > 0 ? sharpSteps : flatSteps)[i]);
+      s += `<text x="${CL + 4 + i * 7}" y="${y + 4}" class="acc">${acc > 0 ? '♯' : '♭'}</text>`;
+    }
+    // Taktstriche
+    const m0 = line.mstart;
+    for (let b = Math.ceil((start - m0) / bpb) * bpb + m0; b < endB - EPS0; b += bpb) {
+      if (b <= start + EPS0) continue;
+      const x = X(b) - 5;
+      s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${top}" y2="${top + 4 * LS}" class="bar"/>`;
+    }
+    for (const n of mel) {
+      const x = X(n.b), q = n.d * 4 / den;                 // Länge in Vierteln
+      if (n.rest) {
+        const w = q >= 2 ? 7 : 4, h = q >= 4 ? 3 : q >= 2 ? 3 : 9, y = q >= 4 ? top + LS : q >= 2 ? top + 2 * LS - 3 : top + LS * 1.5;
+        s += `<rect x="${x - 2}" y="${y}" width="${w}" height="${h}" class="rest"/>`;
+        continue;
+      }
+      const sp = spell(n.n, acc);
+      const y = yOf(sp.step);
+      let g = `<g class="mn" data-i="${n.i}">`;
+      // Hilfslinien
+      for (let st = 28; st >= sp.step; st -= 2) g += `<line x1="${x - 7}" x2="${x + 7}" y1="${yOf(st)}" y2="${yOf(st)}" class="sl"/>`;
+      for (let st = 40; st <= sp.step; st += 2) g += `<line x1="${x - 7}" x2="${x + 7}" y1="${yOf(st)}" y2="${yOf(st)}" class="sl"/>`;
+      // Vorzeichen, wenn von der Tonart abweichend
+      if (sp.alt !== keyAlt[sp.letter]) g += `<text x="${x - 13}" y="${y + 4}" class="acc">${sp.alt > 0 ? '♯' : sp.alt < 0 ? '♭' : '♮'}</text>`;
+      const hollow = q >= 2 - EPS0;
+      g += `<ellipse cx="${x}" cy="${y}" rx="4.6" ry="3.4" transform="rotate(-20 ${x} ${y})" class="nh${hollow ? ' hollow' : ''}"/>`;
+      if (q < 4 - EPS0) {
+        const up = sp.step < 34;
+        const sx = up ? x + 4.2 : x - 4.2, sy2 = up ? y - 24 : y + 24;
+        g += `<line x1="${sx}" x2="${sx}" y1="${y}" y2="${sy2}" class="stem"/>`;
+        const flags = q < 0.5 - EPS0 ? 2 : q < 1 - EPS0 ? 1 : 0;
+        for (let f = 0; f < flags; f++) {
+          const fy = sy2 + (up ? f * 6 : -f * 6);
+          g += `<path d="M${sx} ${fy} q 7 ${up ? 5 : -5} 6 ${up ? 13 : -13}" class="flag"/>`;
+        }
+      }
+      if ([0.75, 1.5, 3, 6].some(v => Math.abs(q - v) < EPS0)) g += `<circle cx="${x + 8}" cy="${y - (sp.step % 2 === 0 ? 2 : 0)}" r="1.5" class="dot"/>`;
+      s += g + '</g>';
+    }
+    return s + '</svg>';
+  }
+  const EPS0 = 1e-6;
 
   // Akkorde ohne Längenangabe teilen sich die restlichen Schläge der Zeile gleichmäßig
   function assignChordBeats(l) {
@@ -367,6 +588,20 @@
     s.lines.forEach(l => l.chords.forEach(c => { c.name = tr(c.name); }));
     s.chordEvents.forEach(e => { e.name = tr(e.name); });
     if (s.key) s.key = tr(s.key);
+    // Melodie mitnehmen – in die nähere Richtung, damit sie singbar bleibt
+    const shift = semi > 6 ? semi - 12 : semi < -6 ? semi + 12 : semi;
+    s.melody = [];
+    s.lines.forEach(l => (l.melody || []).forEach(n => { if (!n.rest) { n.n += shift; s.melody.push(n); } }));
+    return s;
+  }
+
+  // Klingende Tonhöhe für Klavier/Begleitung: Gitarren-Kapo herausrechnen
+  function concertSong(song) {
+    if (!song || !song.capo) return song;
+    const s = transposeSong(song, song.capo);
+    s.transpose = song.transpose || 0;
+    s.capoShift = song.capo;
+    s.capo = 0;
     return s;
   }
 
@@ -491,6 +726,7 @@ und [C]steigt mit in die [D]Flammen.
   global.BT = {
     cleanText, decodeText,
     mod, esc, parseChord, isChordName, transposeChord, chordShape, chordSVG, chordDiagram,
+    chordTones, chordVoicing, pianoSVG, concertSong, parseMelody, staffSVG,
     parseSong, charPosAt, transposeSong, beatNow, lineIndexAt, sectionIndexAt, chordIndexAt,
     fmtTime, songTitle, songArtist, adventCandles, convertChordsOverLyrics, EXAMPLE_SONG, TEMPLATE_SONG
   };

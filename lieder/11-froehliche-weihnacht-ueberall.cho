@@ -1,5 +1,5 @@
 {title: Fröhliche Weihnacht überall}
-{artist: Text: August Heinrich Hoffmann von Fallersleben · Melodie: volkstümlich}
+{artist: Text: August Heinrich Hoffmann von Fallersleben · Melodie: aus England (Liederlust und Psalter, 1882)}
 {tempo: 104}
 {time: 4/4}
 {key: D}
@@ -7,37 +7,55 @@
 {bars: 2}
 
 {start_of_chorus}
-[D]Fröhliche Weihnacht [A]überall!
-[A]Tönet durch die Lüfte [D]froher Schall.
-[G]Weihnachtston, [D]Weihnachtsbaum,
-[A]Weihnachtsduft in jedem [D]Raum!
-[D]Fröhliche Weihnacht [A]überall!
-[A]Tönet durch die Lüfte [D]froher Schall.
+[D:5]Fröhliche Weihnacht ü[A:1]ber[D:2]all!
+>a'8 g'8 fis'8 g'8 a'4 fis'4 d'4 e'4 fis'2
+[D:4]Tönet durch die Lüfte [A:2]froher [D:2]Schall.
+>fis'8 e'8 d'8 e'8 fis'4 d'4 a4 cis'4 d'2
+[A:4]Weihnachtston, [D:4]Weihnachtsbaum,
+>e'4 a'4 a'2 fis'4 a'4 a'2
+[G:2]Weihnachts[D:3]duft in je[G:1]dem [A:2]Raum!
+>e'4 h'4 a'4 fis'4 a'4 g'8 fis'8 e'2
+[D:5]Fröhliche Weihnacht ü[A:1]ber[D:2]all!
+>a'8 g'8 fis'8 g'8 a'4 fis'4 d'4 e'4 fis'2
+[D:4]Tönet durch die Lüfte [A:2]froher [D:2]Schall.
+>fis'8 e'8 d'8 e'8 fis'4 d'4 a4 cis'4 d'2
 {end_of_chorus}
 
 {start_of_verse}
-[D]Darum alle [A]stimmet
-[A]in den Jubel[D]ton,
-[G]denn es kommt das [D]Licht der Welt
-[A]von des Vaters [D]Thron.
+[A:2]Darum [A7:2]stimmet [D:2]alle [F#m:2]ein
+>e'4. fis'8 g'4 e'4 fis'4 g'4 a'2
+[Em:4]in den Jubel[A7:4]ton,
+>h'4 a'4 g'4 fis'4 e'1
+[A:2]denn es [A7:2]kommt das [D:1]Licht [Em:1]der [D:2]Welt
+>e'4. fis'8 g'4 e'4 fis'4 g'4 a'2
+[Em:2]von des [A7:2]Vaters [D:4]Thron.
+>a4 fis'4 fis'4 e'4 d'1
 {end_of_verse}
 
 {chorus}
 
 {start_of_verse}
-[D]Licht auf dunklem [A]Wege,
-[A]unser Licht bist [D]du;
-[G]denn du führst, die [D]dir vertraun,
-[A]ein zu sel'ger [D]Ruh.
+[A:2]Licht auf [A7:2]dunklem [D:2]We[F#m:2]ge,
+>e'4. fis'8 g'4 e'4 fis'4 g'4 a'2
+[Em:4]unser Licht bist [A7:4]du;
+>h'4 a'4 g'4 fis'4 e'1
+[A:2]denn du [A7:2]führst, die [D:1]dir [Em:1]ver[D:2]traun,
+>e'4. fis'8 g'4 e'4 fis'4 g'4 a'2
+[Em:2]ein zu [A7:2]sel’ger [D:4]Ruh.
+>a4 fis'4 fis'4 e'4 d'1
 {end_of_verse}
 
 {chorus}
 
 {start_of_verse}
-[D]Was wir andern [A]taten,
-[A]sei getan für [D]dich,
-[G]dass bekennen [D]jeder muss:
-[A]Christkind kam für [D]mich.
+[A:2]Was wir [A7:2]andern [D:2]ta[F#m:2]ten,
+>e'4. fis'8 g'4 e'4 fis'4 g'4 a'2
+[Em:4]sei getan für [A7:4]dich,
+>h'4 a'4 g'4 fis'4 e'1
+[A:2]dass be[A7:2]kennen [D:1]je[Em:1]der [D:2]muss:
+>e'4. fis'8 g'4 e'4 fis'4 g'4 a'2
+[Em:2]Christkind [A7:2]kam für [D:4]mich.
+>a4 fis'4 fis'4 e'4 d'1
 {end_of_verse}
 
 {chorus}

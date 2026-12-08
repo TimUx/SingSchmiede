@@ -86,10 +86,6 @@ textarea {
 
 table { width: 100%; border-collapse: collapse; font-size: 12px; }
 td { padding: 3px 4px; border-bottom: 1px solid #1f2430; vertical-align: middle; }
-.map td.mk { color: var(--blue); font-family: ui-monospace, Consolas, monospace; }
-.map button { padding: 2px 7px; font-size: 12px; }
-.map tr.learning { background: #2b2410; }
-.map tr.learning button { background: var(--acc); color: #000; }
 .keys td:first-child { white-space: nowrap; width: 1%; }
 
 @media (max-width: 1250px) {
@@ -133,3 +129,12 @@ button.wide { width: 100%; margin-bottom: 4px; }
 #btnPause.on { background: var(--blue); color: #001a33; border-color: var(--blue); font-weight: 700; }
 #btnPause.on kbd { background: #0002; color: #001a33; border-color: #0003; }
 .logoprev { max-height: 34px; max-width: 90px; border-radius: 4px; background: #fff1; margin-left: auto; }
+
+/* Begleitung / Musik */
+.playmode { display: inline-flex; border: 1px solid var(--line, #333a46); border-radius: 8px; padding: 2px 4px 2px 10px; margin-right: 14px; }
+.playmode .tog:last-child { margin-right: 4px; }
+.pm-box { border: 1px solid var(--line, #333a46); border-radius: 8px; padding: 8px 10px 4px; margin: 0 0 10px; }
+.pm-box h3 { font-size: 14px; margin: 0 0 4px; }
+.pm-box h3 .muted { font-weight: 400; }
+.pm-box.on { border-color: #a678ff; box-shadow: 0 0 0 1px #a678ff inset; }
+#bkHint.warn { color: #f0b94a; }

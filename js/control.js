@@ -38,7 +38,7 @@
     base: null, song: null, transpose: 0,
     bpm: 100, playing: false, anchorBeat: 0, anchorTime: Date.now(), countInUntil: null,
     loopSec: -1,
-    opts: Object.assign({ countIn: true, click: false }, LS.get('opts', {}), { loop: false, blackout: false, pauseScreen: false })
+    opts: Object.assign({ countIn: true, click: false }, LS.get('opts', {}), { loop: false, blackout: false, pauseScreen: false, backing: false, music: false })
   };
   const curEvent = () => EVENTS.find(e => e.id === S.eventId) || EVENTS[0];
   const saveOpts = () => LS.set('opts', { countIn: S.opts.countIn, click: S.opts.click });
@@ -59,12 +59,27 @@
       state: {
         playing: S.playing, anchorBeat: S.anchorBeat, anchorTime: S.anchorTime, bpm: S.bpm,
         countInUntil: S.countInUntil, blackout: S.opts.blackout, loop: S.opts.loop, transpose: S.transpose,
-        pauseScreen: S.opts.pauseScreen
+        pauseScreen: S.opts.pauseScreen, backing: S.opts.backing, music: S.opts.music
       }
     };
   }
-  function broadcast() { post(stateMsg()); resetClick(); updateUI(); }
-  function sendSong() { post({ type: 'song', song: S.song }); }
+  function broadcast() { post(stateMsg()); resetClick(); bk.sync(S); updateUI(); }
+  function sendSong() { post({ type: 'song', song: S.song }); bk.setSong(S.song); bk.sync(S); bkHint(); }
+  function bkHint() {
+    const el = $('#bkHint');
+    if (!el) return;
+    el.textContent = !S.song ? '' : bk.hasMelody()
+      ? `„${S.song.title}“ hat eine Melodie (${S.song.melody.length} Töne).`
+      : `„${S.song.title}“ hat keine Melodie – Musik spielt hier nur die Akkorde.`;
+    el.classList.toggle('warn', !!S.song && !bk.hasMelody());
+  }
+  // Wiedergabe: '' = aus, 'chords' = Begleitung, 'music' = Musik mit Melodie
+  function setPlayMode(mode) {
+    S.opts.backing = mode === 'chords';
+    S.opts.music = mode === 'music';
+    if (mode) { ensureAudio(); bk.setStyle(mode === 'music' ? bkCfg.style : 'chords'); bk.setSong(S.song); bk.sync(S); } else bk.stop();
+    broadcast();
+  }
   function eventMsg() {
     const ev = curEvent();
     return {
@@ -223,6 +238,8 @@
     nextSong() { const it = curEvent().items, i = S.plPos + 1; if (i < it.length) loadSong(it[i], false, i); },
     prevSong() { const it = curEvent().items, i = S.plPos - 1; if (i >= 0 && it[i]) loadSong(it[i], false, i); },
     pauseScreen() { S.opts.pauseScreen = !S.opts.pauseScreen; broadcast(); },
+    backing() { setPlayMode(S.opts.backing ? '' : 'chords'); },
+    music() { setPlayMode(S.opts.music ? '' : 'music'); },
     section(n) { const s = S.song.sections[n]; if (s) setPos(s.start); }
   };
   const ACTIONS = [
@@ -230,7 +247,7 @@
     ['restartLine', 'Zeile neu'], ['nextSection', 'Nächster Abschnitt'], ['prevSection', 'Abschnitt zurück'],
     ['songStart', 'Zum Anfang'], ['tempoUp', 'Tempo +1'], ['tempoDown', 'Tempo −1'], ['tap', 'Tap-Tempo'],
     ['loop', 'Abschnitt wiederholen'], ['blackout', 'Beamer schwarz'], ['countIn', 'Einzählen an/aus'],
-    ['click', 'Klick an/aus'], ['pauseScreen', 'Pausenbild an/aus'], ['nextSong', 'Nächstes Lied'], ['prevSong', 'Voriges Lied']
+    ['click', 'Klick beim Einzählen an/aus'], ['backing', 'Begleitung (nur Akkorde) an/aus'], ['music', 'Musik mit Melodie an/aus'], ['pauseScreen', 'Pausenbild an/aus'], ['nextSong', 'Nächstes Lied'], ['prevSong', 'Voriges Lied']
   ];
   function doAction(name) {
     if (!S.song) return;
@@ -257,6 +274,7 @@
         broadcast();
       }
       scheduleClicks();
+      if (S.opts.backing || S.opts.music) bk.tick(S);
     }
     updatePos();
   }, 25);
@@ -269,6 +287,15 @@
     } catch (e) { /* kein Audio */ }
   }
   function resetClick() { nextClick = null; }
+
+  /* ---------- Begleitung (instrumental) ---------- */
+  const bk = BT.createBacking(() => actx);
+  const bkCfg = Object.assign({ style: 'festive', sound: 'piano', volume: 70, out: '' }, LS.get('backing', {}));
+  if (bkCfg.style !== 'melody') bkCfg.style = 'festive';
+  const saveBk = () => LS.set('backing', bkCfg);
+  bk.setStyle('chords');
+  bk.setSound(bkCfg.sound);
+  bk.setVolume(bkCfg.volume / 100);
   function scheduleClicks() {
     if (!S.opts.click || !actx) return;
     const now = Date.now();
@@ -276,9 +303,11 @@
     if (nextClick == null) nextClick = Math.ceil(b - 0.02);
     const ahead = b + 0.15 * S.bpm / 60;
     while (nextClick <= ahead) {
+      // Klick nur beim Einzählen – danach führt die Musik
+      if (S.countInUntil == null || nextClick >= S.countInUntil - 1e-6) break;
       const tMs = S.anchorTime + (nextClick - S.anchorBeat) * 60000 / S.bpm;
       const d = (tMs - now) / 1000;
-      if (d > -0.03) beep(actx.currentTime + Math.max(0, d), BT.mod(nextClick, S.song.bpb) === 0);
+      if (d > -0.03) beep(actx.currentTime + Math.max(0, d), BT.mod(nextClick - S.countInUntil, S.song.bpb) === 0);
       nextClick++;
     }
   }
@@ -321,6 +350,10 @@
     $('#trVal').textContent = (S.transpose > 0 ? '+' : '') + S.transpose;
     $('#optCountIn').checked = S.opts.countIn;
     $('#optClick').checked = S.opts.click;
+    $('#optBacking').checked = S.opts.backing;
+    $('#optMusic').checked = S.opts.music;
+    $('#pmChords').classList.toggle('on', S.opts.backing);
+    $('#pmMusic').classList.toggle('on', S.opts.music);
     $('#optLoop').checked = S.opts.loop;
     $('#optBlack').checked = S.opts.blackout;
     document.body.classList.toggle('blackout', S.opts.blackout);
@@ -523,12 +556,14 @@
   function printCurrent(mode) {
     if (!S.song || !S.song.lines.length) { alert('Kein Lied gewählt.'); return; }
     // Gitarrenblatt in der aktuellen Transposition, Textblatt ohne Akkorde
-    BT.printBook({ mode, songs: [mode === 'guitar' ? S.song : S.base] });
+    BT.printBook({ mode, songs: [mode === 'sing' ? S.base : S.song] });
   }
   $('#pdfProgSing').onclick = () => printProgram('sing');
   $('#pdfProgGuitar').onclick = () => printProgram('guitar');
   $('#pdfSongSing').onclick = () => printCurrent('sing');
   $('#pdfSongGuitar').onclick = () => printCurrent('guitar');
+  $('#pdfProgPiano').onclick = () => printProgram('piano');
+  $('#pdfSongPiano').onclick = () => printCurrent('piano');
 
   $('#btnExport').onclick = () => {
     const x = libGet(S.songId);
@@ -537,19 +572,40 @@
   function addFiles(files) {
     const list = [...files].filter(f => /\.(cho|chopro|chordpro|crd|pro|txt)$/i.test(f.name) || f.type.startsWith('text'));
     if (!list.length) return;
-    let left = list.length, firstId = null;
-    list.forEach(f => {
+    const texts = [];
+    let left = list.length;
+    list.forEach((f, i) => {
       const r = new FileReader();
       r.onload = () => {
         let txt = BT.convertChordsOverLyrics(BT.decodeText(r.result));
         if (!/\{\s*(title|t)\s*:/i.test(txt)) txt = `{title: ${f.name.replace(/\.[^.]+$/, '')}}\n` + txt;
-        const x = { id: uid(), src: txt };
-        LIB.push(x);
-        if (!firstId) firstId = x.id;
-        if (--left === 0) { saveLib(); showTab('lib'); loadSong(firstId); }
+        texts[i] = txt;
+        if (--left === 0) mergeFiles(texts.filter(Boolean));
       };
       r.readAsArrayBuffer(f);
     });
+  }
+  // Gleicher Titel schon im Liederbuch → neue Fassung übernimmt den Eintrag (ID bleibt, Programme bleiben gültig)
+  function mergeFiles(texts) {
+    const key = src => BT.songTitle(src).trim().toLowerCase();
+    const have = new Map(LIB.map(x => [key(x.src), x]));
+    const dup = texts.filter(t => have.has(key(t)) && have.get(key(t)).src !== t);
+    const replace = dup.length > 0 && confirm(`${dup.length === 1 ? 'Dieses Lied ist' : 'Diese Lieder sind'} schon im Liederbuch:\n\n` +
+      dup.map(t => '• ' + BT.songTitle(t)).join('\n') +
+      '\n\nDurch die neue Fassung aus der Datei ersetzen?\n(OK = ersetzen, Abbrechen = zusätzlich als Kopie anlegen)');
+    let firstId = null;
+    for (const t of texts) {
+      const o = have.get(key(t));
+      let x;
+      if (o && o.src === t) x = o;
+      else if (o && replace) { o.src = t; x = o; }
+      else { x = { id: uid(), src: t }; LIB.push(x); }
+      if (!firstId) firstId = x.id;
+    }
+    saveLib();
+    renderLibrary();
+    showTab('lib');
+    loadSong(firstId);
   }
   $('#fileIn').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
   const left = $('#leftCol');
@@ -559,18 +615,30 @@
   left.addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); left.classList.remove('drop'); addFiles(e.dataTransfer.files); });
 
   $('#btnBundled').onclick = () => {
-    const have = new Set(LIB.map(x => BT.songTitle(x.src).toLowerCase()));
-    const add = (window.BT_LIEDER || []).filter(src => !have.has(BT.songTitle(src).toLowerCase()));
-    if (!add.length) { alert('Alle mitgelieferten Lieder sind schon im Liederbuch.'); return; }
+    const key = src => BT.songTitle(src).toLowerCase();
+    const hasMel = src => /^\s*>/m.test(src);
+    const have = new Map(LIB.map(x => [key(x.src), x]));
+    const bundled = window.BT_LIEDER || [];
+    const add = bundled.filter(src => !have.has(key(src)));
+    // Lieder, die es inzwischen mit Melodie gibt, deren Kopie im Liederbuch aber noch ohne ist
+    const upd = bundled.filter(src => have.has(key(src)) && hasMel(src) && !hasMel(have.get(key(src)).src));
+    let n = 0;
+    if (upd.length && confirm(`${upd.length} Lieder gibt es jetzt mit Melodie:\n\n${upd.map(s => '• ' + BT.songTitle(s)).join('\n')}\n\n` +
+      'Die Fassung im Liederbuch ersetzen? (Eigene Änderungen an diesen Liedern gehen dabei verloren.)')) {
+      for (const src of upd) have.get(key(src)).src = src;
+      n = upd.length;
+    }
     for (const src of add) LIB.push({ id: uid(), src });
+    if (!add.length && !n) { alert('Alle mitgelieferten Lieder sind schon im Liederbuch.'); return; }
     saveLib();
     renderLibrary();
-    alert(`${add.length} Lieder ins Liederbuch übernommen.`);
+    if (S.songId && n) { loadSong(S.songId, true); $("#editor").value = libGet(S.songId).src; }
+    alert([add.length ? `${add.length} Lieder ins Liederbuch übernommen.` : '', n ? `${n} Lieder mit Melodie aktualisiert.` : ''].filter(Boolean).join('\n'));
   };
 
   /* ---------- Sicherung ---------- */
   $('#btnBackup').onclick = () => {
-    const data = { app: 'SingSchmiede', version: 1, saved: new Date().toISOString(), lib: LIB, events: EVENTS, pause: pauseCfg, midimap: midiMap };
+    const data = { app: 'SingSchmiede', version: 1, saved: new Date().toISOString(), lib: LIB, events: EVENTS, pause: pauseCfg };
     download(`SingSchmiede-Sicherung-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 1), 'application/json');
   };
   $('#backupIn').onchange = e => {
@@ -597,7 +665,6 @@
         nE++;
       }
       if (d.pause && typeof d.pause === 'object') Object.assign(pauseCfg, d.pause);
-      if (d.midimap && typeof d.midimap === 'object' && !Object.keys(midiMap).length) { midiMap = d.midimap; LS.set('midimap', midiMap); renderMidiMap(); }
       cleanEvents();
       saveLib();
       saveEvents();
@@ -688,6 +755,21 @@
   $('#trDown').onclick = () => setTranspose(S.transpose - 1);
   $('#optCountIn').onchange = e => { S.opts.countIn = e.target.checked; saveOpts(); };
   $('#optClick').onchange = e => { if (e.target.checked !== S.opts.click) A.click(); };
+  $('#optBacking').onchange = e => { if (e.target.checked !== S.opts.backing) A.backing(); };
+  $('#optMusic').onchange = e => { if (e.target.checked !== S.opts.music) A.music(); };
+  $('#bkStyle').value = bkCfg.style;
+  $('#bkStyle').onchange = e => { bkCfg.style = e.target.value; if (S.opts.music) { bk.setStyle(bkCfg.style); bk.sync(S); } saveBk(); bkHint(); };
+  $('#bkSound').value = bkCfg.sound;
+  $('#bkVol').value = bkCfg.volume;
+  $('#bkSound').onchange = e => { bkCfg.sound = e.target.value; bk.setSound(bkCfg.sound); saveBk(); };
+  $('#bkVol').oninput = e => { bkCfg.volume = +e.target.value; bk.setVolume(bkCfg.volume / 100); saveBk(); };
+  $('#bkOut').onchange = e => {
+    bkCfg.out = e.target.value;
+    saveBk();
+    bk.setOutput(bkCfg.out && midi ? midi.outputs.get(bkCfg.out) : null);
+    bk.setSound(bkCfg.sound);
+    bk.setVolume(bkCfg.volume / 100);
+  };
   $('#optLoop').onchange = e => { if (e.target.checked !== S.opts.loop) A.loop(); };
   $('#optBlack').onchange = e => { if (e.target.checked !== S.opts.blackout) A.blackout(); };
 
@@ -696,7 +778,7 @@
     ' ': 'playPause', ArrowRight: 'nextLine', PageDown: 'nextLine', ArrowLeft: 'prevLine', PageUp: 'prevLine',
     ArrowDown: 'nextSection', ArrowUp: 'prevSection', Home: 'songStart', r: 'restartLine',
     '+': 'tempoUp', '=': 'tempoUp', '-': 'tempoDown', t: 'tap', l: 'loop', b: 'blackout',
-    e: 'countIn', k: 'click', w: 'pauseScreen', n: 'nextSong', p: 'prevSong'
+    e: 'countIn', k: 'click', w: 'pauseScreen', n: 'nextSong', p: 'prevSong', i: 'backing', m: 'music'
   };
   function handleKey(k) {
     if (k.ctrl || k.alt || k.meta) return false;
@@ -714,7 +796,8 @@
     ['Leertaste', 'Start / Pause'], ['→ / Bild↓', 'Nächste Zeile'], ['← / Bild↑', 'Zeile zurück'],
     ['↓ / ↑', 'Abschnitt vor / zurück'], ['1 – 9', 'Abschnitt direkt'], ['R', 'Zeile neu'], ['Pos1', 'Zum Anfang'],
     ['+ / −', 'Tempo'], ['T', 'Tap-Tempo'], ['L', 'Abschnitt wiederholen'], ['B', 'Beamer schwarz'],
-    ['W', 'Pausenbild'], ['E / K', 'Einzählen / Klick'], ['N / P', 'Nächstes / voriges Lied']
+    ['W', 'Pausenbild'], ['E / K', 'Einzählen / Klick beim Einzählen'], ['I', 'Begleitung an/aus'],
+    ['N / P', 'Nächstes / voriges Lied']
   ].map(([k, v]) => `<tr><td><kbd>${k}</kbd></td><td>${v}</td></tr>`).join('');
 
   /* ---------- Bildschirme ---------- */
@@ -725,7 +808,7 @@
       `<option value="${i}">${esc(s.label || 'Bildschirm ' + (i + 1))} – ${s.width}×${s.height}${s.isPrimary ? ' (Haupt)' : ''}</option>`
     ).join('');
     const others = (screenList || []).map((s, i) => (s.isPrimary ? -1 : i)).filter(i => i >= 0);
-    [['#scrSing', 0], ['#scrGuitar', 1]].forEach(([id, n]) => {
+    [['#scrSing', 0], ['#scrGuitar', 1], ['#scrPiano', 2]].forEach(([id, n]) => {
       const sel = $(id), prev = sel.value;
       sel.innerHTML = opts;
       sel.value = prev && screenList && screenList[+prev] ? prev : (others[n] != null ? String(others[n]) : '');
@@ -747,7 +830,7 @@
     }
   };
   function openView(mode) {
-    const sel = $(mode === 'sing' ? '#scrSing' : '#scrGuitar').value;
+    const sel = $({ sing: '#scrSing', guitar: '#scrGuitar', piano: '#scrPiano' }[mode]).value;
     let f = 'popup=yes';
     if (sel !== '' && screenList && screenList[+sel]) {
       const s = screenList[+sel];
@@ -761,6 +844,11 @@
   }
   $('#openSing').onclick = () => openView('sing');
   $('#openGuitar').onclick = () => openView('guitar');
+  $('#openPiano').onclick = () => openView('piano');
+  $('#pvInstr').value = LS.get('pvInstr', 'guitar');
+  const setPvInstr = m => { $('#pvGuitar').src = `view.html?mode=${m}&preview=1`; LS.set('pvInstr', m); };
+  if ($('#pvInstr').value !== 'guitar') setPvInstr($('#pvInstr').value);
+  $('#pvInstr').onchange = e => setPvInstr(e.target.value);
 
   /* ---------- Vorschau-Skalierung ---------- */
   const ro = new ResizeObserver(entries => {
@@ -771,54 +859,19 @@
   });
   document.querySelectorAll('.pvbox').forEach(b => ro.observe(b));
 
-  /* ---------- MIDI ---------- */
-  let midi = null, learning = null;
-  let midiMap = LS.get('midimap', {});
-  const keyLabel = k => {
-    const m = /^([nc])(\d+):(\d+)$/.exec(k);
-    return m ? `${m[1] === 'n' ? 'Note' : 'CC'} ${m[3]} · K${+m[2] + 1}` : k;
-  };
-  function renderMidiMap() {
-    const rev = {};
-    for (const [k, a] of Object.entries(midiMap)) (rev[a] = rev[a] || []).push(k);
-    $('#midiMap').innerHTML = ACTIONS.map(([a, label]) =>
-      `<tr class="${learning === a ? 'learning' : ''}"><td>${label}</td>` +
-      `<td class="mk">${(rev[a] || []).map(keyLabel).join(', ') || '<span class="muted">–</span>'}</td>` +
-      `<td><button data-learn="${a}">${learning === a ? 'Taste drücken …' : 'Lernen'}</button>` +
-      `${rev[a] ? `<button data-unlearn="${a}" title="Zuordnung löschen">×</button>` : ''}</td></tr>`
-    ).join('');
-  }
-  $('#midiMap').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if (b.dataset.learn) { learning = learning === b.dataset.learn ? null : b.dataset.learn; renderMidiMap(); }
-    if (b.dataset.unlearn) {
-      for (const k of Object.keys(midiMap)) if (midiMap[k] === b.dataset.unlearn) delete midiMap[k];
-      LS.set('midimap', midiMap);
-      renderMidiMap();
-    }
-  });
+  /* ---------- MIDI-Ausgabe (Keyboard / Synthesizer für Begleitung und Musik) ---------- */
+  let midi = null;
   function attachMidi() {
-    const names = [];
-    for (const inp of midi.inputs.values()) { inp.onmidimessage = onMidi; names.push(inp.name); }
-    $('#midiDevs').textContent = names.length ? 'Geräte: ' + names.join(', ') : 'Kein MIDI-Gerät gefunden – Controller anstecken.';
-  }
-  function onMidi(e) {
-    const [st, d1, d2] = e.data;
-    const type = st & 0xf0, ch = st & 0x0f;
-    let key;
-    if (type === 0x90 && d2 > 0) key = `n${ch}:${d1}`;
-    else if (type === 0xb0 && d2 > 0) key = `c${ch}:${d1}`;
-    else return;
-    $('#midiLast').textContent = 'Zuletzt: ' + keyLabel(key) + (midiMap[key] && !learning ? ' → ' + (ACTIONS.find(a => a[0] === midiMap[key]) || [, ''])[1] : '');
-    if (learning) {
-      midiMap[key] = learning;
-      learning = null;
-      LS.set('midimap', midiMap);
-      renderMidiMap();
-      return;
-    }
-    if (midiMap[key]) doAction(midiMap[key]);
+    const outs = [...midi.outputs.values()];
+    $('#midiDevs').textContent = outs.length ? 'Ausgänge: ' + outs.map(o => o.name).join(', ') : 'Kein MIDI-Ausgang gefunden – Keyboard anstecken.';
+    const sel = $('#bkOut');
+    sel.innerHTML = '<option value="">Lautsprecher (eingebauter Klang)</option>' +
+      outs.map(o => `<option value="${esc(o.id)}">MIDI: ${esc(o.name)}</option>`).join('');
+    const o = bkCfg.out && midi.outputs.get(bkCfg.out);
+    sel.value = o ? bkCfg.out : '';
+    bk.setOutput(o || null);
+    bk.setSound(bkCfg.sound);
+    bk.setVolume(bkCfg.volume / 100);
   }
   $('#btnMidi').onclick = async () => {
     if (!navigator.requestMIDIAccess) { alert('Web-MIDI wird von diesem Browser nicht unterstützt (Chrome oder Edge nötig).'); return; }
@@ -832,7 +885,6 @@
       $('#midiDevs').textContent = 'MIDI-Zugriff nicht erlaubt: ' + err.message;
     }
   };
-  renderMidiMap();
   if (LS.get('midiOn', false) && navigator.requestMIDIAccess) $('#btnMidi').click();
 
   /* ---------- Start ---------- */

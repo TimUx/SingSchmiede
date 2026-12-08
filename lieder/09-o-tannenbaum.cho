@@ -4,32 +4,50 @@
 {time: 3/4}
 {key: D}
 {strum: D-D-D-}
-{bars: 4}
-{pickup: 1}
+{bars: 2}
+{pickup: 0.5}
 
 {start_of_verse}
-O [D]Tannenbaum, o Tannenbaum,
-wie [A]grün sind deine [D]Blätter!
-Du [D]grünst nicht nur zur [A]Sommerzeit,
-nein, [A]auch im Winter, [D]wenn es schneit.
-O [D]Tannenbaum, o [G]Tannenbaum,
-wie [A]grün sind deine [D]Blätter!
+O [D:2]Tannenbaum, [A:1]o [D:3]Tannenbaum,
+>a8 d'8. d'16 d'4 e'4 fis'8. fis'16 fis'4.
+wie [Em:2]grün sind dei[A7:2]ne Blät[D:2]ter!
+>fis'8 e'8 fis'8 g'4 cis'4 e'4 d'4 r8
+Du [D7:1]grünst nicht [G:2]nur zur [A7:3]Sommerzeit,
+>a'8 a'8 fis'8 h'4. a'8 a'8 g'8 g'4.
+nein, [A7:3]auch im Winter, [D:3]wenn es schneit.
+>g'8 g'8 e'8 a'4. g'8 g'8 fis'8 fis'4 r8
+O [D:2]Tannenbaum, [A:1]o [D:3]Tannenbaum,
+>a8 d'8. d'16 d'4 e'4 fis'8. fis'16 fis'4.
+wie [Em:2]grün sind dei[A7:2]ne Blät[D:2]ter!
+>fis'8 e'8 fis'8 g'4 cis'4 e'4 d'2
 {end_of_verse}
 
 {start_of_verse}
-O [D]Tannenbaum, o Tannenbaum,
-du [A]kannst mir sehr ge[D]fallen!
-Wie [D]oft hat nicht zur [A]Weihnachtszeit
-ein [A]Baum von dir mich [D]hoch erfreut!
-O [D]Tannenbaum, o [G]Tannenbaum,
-du [A]kannst mir sehr ge[D]fallen!
+O [D:2]Tannenbaum, [A:1]o [D:3]Tannenbaum,
+>a8 d'8. d'16 d'4 e'4 fis'8. fis'16 fis'4.
+du [Em:2]kannst mir sehr [A7:2]gefal[D:2]len!
+>fis'8 e'8 fis'8 g'4 cis'4 e'4 d'4 r8
+Wie [D7:1]oft hat [G:2]nicht zur [A7:3]Weihnachtszeit
+>a'8 a'8 fis'8 h'4. a'8 a'8 g'8 g'4.
+ein [A7:3]Baum von dir mich [D:3]hoch erfreut!
+>g'8 g'8 e'8 a'4. g'8 g'8 fis'8 fis'4 r8
+O [D:2]Tannenbaum, [A:1]o [D:3]Tannenbaum,
+>a8 d'8. d'16 d'4 e'4 fis'8. fis'16 fis'4.
+du [Em:2]kannst mir sehr [A7:2]gefal[D:2]len!
+>fis'8 e'8 fis'8 g'4 cis'4 e'4 d'2
 {end_of_verse}
 
 {start_of_verse}
-O [D]Tannenbaum, o Tannenbaum,
-dein [A]Kleid will mich was [D]lehren:
-Die [D]Hoffnung und Be[A]ständigkeit
-gibt [A]Trost und Kraft zu [D]jeder Zeit.
-O [D]Tannenbaum, o [G]Tannenbaum,
-dein [A]Kleid will mich was [D]lehren!
+O [D:2]Tannenbaum, [A:1]o [D:3]Tannenbaum,
+>a8 d'8. d'16 d'4 e'4 fis'8. fis'16 fis'4.
+dein [Em:2]Kleid will mich [A7:2]was leh[D:2]ren:
+>fis'8 e'8 fis'8 g'4 cis'4 e'4 d'4 r8
+Die [D7:1]Hoffnung [G:2]und Be[A7:3]ständigkeit
+>a'8 a'8 fis'8 h'4. a'8 a'8 g'8 g'4.
+gibt [A7:3]Trost und Kraft zu [D:3]jeder Zeit.
+>g'8 g'8 e'8 a'4. g'8 g'8 fis'8 fis'4 r8
+O [D:2]Tannenbaum, [A:1]o [D:3]Tannenbaum,
+>a8 d'8. d'16 d'4 e'4 fis'8. fis'16 fis'4.
+dein [Em:2]Kleid will mich [A7:2]was leh[D:2]ren!
+>fis'8 e'8 fis'8 g'4 cis'4 e'4 d'2
 {end_of_verse}

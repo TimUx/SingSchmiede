@@ -1,42 +1,117 @@
 {title: Jingle Bells}
-{artist: Text und Melodie: James Lord Pierpont (1857)}
+{artist: Text und Melodie: James Lord Pierpont (1822–1893)}
 {tempo: 120}
 {time: 4/4}
 {key: G}
 {strum: D-DU-UDU}
 {bars: 2}
+{pickup: 1}
 
 {start_of_verse}
-[G]Dashing through the snow
-in a [C]one-horse open sleigh,
-[Am]o'er the fields we [D]go,
-[D7]laughing all the [G]way;
-[G]bells on bob tail ring,
-making [C]spirits bright,
-what [Am]fun it is to [D]ride and sing
-a [D7]sleighing song to[G]night!
+[G:8]Dashing through the snow
+>d'4 h'4 a'4 g'4 d'2.
+in a [G:4]one-horse open [C:4]sleigh,
+>d'8 d'8 d'4 h'4 a'4 g'4 e'2. r4
+[Am:4]o'er the fields we [D7:4]go,
+>e'4 c''4 h'4 a'4 fis'2. d''4
+[D7:4]laughing all the [G:4]way.
+>e''4 d''4 c''4 a'4 h'2. r4
+[G:8]Bells on bob-tail ring,
+>d'4 h'4 a'4 g'4 d'2. r4
+[G:4]making spirits [C:4]bright,
+>d'4 h'4 a'4 g'4 e'2.
+what [Am:4]fun it is to [D7:4]ride and sing
+>e'4 e'4 c''4 h'4 a'4 d''4 d''4 d''4.
+{pickup: 0.5}
+a [D7:4]sleighing song to[G:4]night.
+>d''8 e''4 d''4 c''4 a'4 g'2. r4
+{pickup: 1}
 {end_of_verse}
 
 {start_of_chorus}
-[G]Jingle bells, jingle bells,
-jingle all the way!
-[C]Oh, what fun it [G]is to ride
-in a [A7]one-horse open [D7]sleigh, hey!
-[G]Jingle bells, jingle bells,
-jingle all the way!
-[C]Oh, what fun it [G]is to ride
-in a [D7]one-horse open [G]sleigh!
+[G:8]Jingle bells, jingle bells,
+>h'4 h'4 h'2 h'4 h'4 h'2
+[G:8]jingle all the way!
+>h'4 d''4 g'4 a'4 h'1
+[C:4]O, what fun it [G:4]is to ride
+>c''4 c''4 c''4 c''4 c''4 h'4 h'4
+in a [A7:4]one-horse open [D7:4]sleigh!
+>h'8 h'8 h'4 a'4 a'4 h'4 a'2 d''4 r4
+[G:8]Jingle bells, jingle bells,
+>h'4 h'4 h'2 h'4 h'4 h'2
+[G:8]jingle all the way!
+>h'4 d''4 g'4 a'4 h'1
+[C:4]O, what fun it [G:4]is to ride
+>c''4 c''4 c''4 c''4 c''4 h'4 h'4
+in a [D7:4]one-horse open [G:4]sleigh!
+>h'8 h'8 d''4 d''4 c''4 a'4 g'2. r4
 {end_of_chorus}
 
 {start_of_verse}
-[G]A day or two ago
-I [C]thought I'd take a ride,
-and [Am]soon Miss Fanny [D]Bright
-was [D7]seated by my [G]side;
-the [G]horse was lean and lank,
-mis[C]fortune seemed his lot,
-he [Am]got into a [D]drifted bank,
-and [D7]we, we got up[G]sot.
+[G:8]A day or two ago
+>d'4 h'4 a'4 g'4 d'2.
+I [G:4]thought I'd take a [C:4]ride,
+>d'8 d'8 d'4 h'4 a'4 g'4 e'2. r4
+[Am:4]and soon Miss Fanny [D7:4]Bright
+>e'4 c''4 h'4 a'4 fis'2. d''4
+[D7:4]was seated by my [G:4]side.
+>e''4 d''4 c''4 a'4 h'2. r4
+[G:8]The horse was lean and lank,
+>d'4 h'4 a'4 g'4 d'2. r4
+[G:4]misfortune seemed his [C:4]lot.
+>d'4 h'4 a'4 g'4 e'2.
+We [Am:4]got into a [D7:4]drifted bank
+>e'4 e'4 c''4 h'4 a'4 d''4 d''4 d''4.
+{pickup: 0.5}
+and [D7:4]then we got up[G:4]sot.
+>d''8 e''4 d''4 c''4 a'4 g'2. r4
+{pickup: 1}
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse}
+[G:8]A day or two ago,
+>d'4 h'4 a'4 g'4 d'2.
+the [G:4]story I must [C:4]tell.
+>d'8 d'8 d'4 h'4 a'4 g'4 e'2. r4
+[Am:4]I went out on the [D7:4]snow,
+>e'4 c''4 h'4 a'4 fis'2. d''4
+[D7:4]and on my back I [G:4]fell;
+>e''4 d''4 c''4 a'4 h'2. r4
+[G:8]A gent was riding by
+>d'4 h'4 a'4 g'4 d'2. r4
+[G:4]in a one-horse open [C:4]sleigh.
+>d'4 h'4 a'4 g'4 e'2.
+He [Am:4]laughed as there I [D7:4]sprawling lie,
+>e'4 e'4 c''4 h'4 a'4 d''4 d''4 d''4.
+{pickup: 0.5}
+but [D7:4]quickly drove a[G:4]way.
+>d''8 e''4 d''4 c''4 a'4 g'2. r4
+{pickup: 1}
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse}
+[G:8]Now the ground is white,
+>d'4 h'4 a'4 g'4 d'2.
+go [G:4]it while you're [C:4]young,
+>d'8 d'8 d'4 h'4 a'4 g'4 e'2. r4
+[Am:4]take the girls to[D7:4]night
+>e'4 c''4 h'4 a'4 fis'2. d''4
+[D7:4]and sing this sleighing [G:4]song;
+>e''4 d''4 c''4 a'4 h'2. r4
+[G:8]Just get a bobtailed bay,
+>d'4 h'4 a'4 g'4 d'2. r4
+[G:4]two forty as his [C:4]speed.
+>d'4 h'4 a'4 g'4 e'2.
+Hitch [Am:4]him to an [D7:4]open sleigh
+>e'4 e'4 c''4 h'4 a'4 d''4 d''4 d''4.
+{pickup: 0.5}
+and [D7:4]crack! you'll take the [G:4]lead.
+>d''8 e''4 d''4 c''4 a'4 g'2. r4
+{pickup: 1}
 {end_of_verse}
 
 {chorus}

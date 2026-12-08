@@ -6,7 +6,7 @@ html, body {
 body.nocursor, body.nocursor * { cursor: none; }
 .view { display: none; position: absolute; inset: 0; }
 body.mode-sing #sing { display: flex; }
-body.mode-guitar #guitar { display: flex; }
+body.mode-instr #guitar { display: flex; }
 
 /* ---------- Overlays ---------- */
 .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 10; }
@@ -16,7 +16,7 @@ body.mode-guitar #guitar { display: flex; }
 .countin { font-size: 34vh; font-weight: 800; color: #ffd23f; background: rgba(0, 0, 0, .6); font-variant-numeric: tabular-nums; }
 .countin.pulse { animation: pulse .35s ease-out; }
 @keyframes pulse { from { transform: scale(1.25); opacity: .4; } to { transform: scale(1); opacity: 1; } }
-body.mode-guitar .countin { font-size: 22vh; background: rgba(0, 0, 0, .45); align-items: flex-start; padding-top: 14vh; }
+body.mode-instr .countin { font-size: 22vh; background: rgba(0, 0, 0, .45); align-items: flex-start; padding-top: 14vh; }
 .fs-hint {
   position: fixed; bottom: 2vh; right: 2vw; background: #222; color: #aaa; padding: .6em 1em; border-radius: .5em;
   font-size: 15px; opacity: 0; transition: opacity .6s; pointer-events: none; z-index: 50;
@@ -193,3 +193,42 @@ body.preview .fs-hint { display: none; }
   75% { transform: scale(.97, 1.03) rotate(-1deg); }
 }
 @keyframes glow { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
+
+/* ---------- Klavier-Monitor ---------- */
+.flag.bk { background: #7c3aed; }
+body.mode-piano .g-box { grid-template-columns: 1fr; }
+body.mode-piano .g-box .g-lbl { grid-column: 1; }
+body.mode-piano .g-diag { margin-top: 1vh; }
+body.mode-piano .g-diag svg.piano-svg { width: 100%; height: auto; }
+body.mode-piano .g-now .g-chord { font-size: 6vw; }
+body.mode-piano .g-next .g-chord { font-size: 3.4vw; }
+.piano-svg .k { stroke: #0b0d11; stroke-width: .8; }
+.piano-svg .k.w { fill: #e8eaee; }
+.piano-svg .k.b { fill: #1a1d24; }
+.piano-svg .k.w.on { fill: #3ddc84; }
+.piano-svg .k.b.on { fill: #22a862; }
+.piano-svg .k.bass { fill: #ff9f43; }
+.piano-svg .mid-c { fill: #8a93a3; }
+.g-next .piano-svg .k.on { fill: #9fb3c8; }
+.g-next .piano-svg .k.b.on { fill: #6f8297; }
+.g-next.soon .piano-svg .k.on { fill: #ffd23f; }
+.g-next.soon .piano-svg .k.b.on { fill: #c9a520; }
+
+/* Notenzeile (Klavier) */
+.g-staff { margin: .2vh 0 .1vh; }
+.g-staff svg { height: 13vh; max-width: 100%; width: auto; display: block; }
+.staff-svg .sl { stroke: #59606e; stroke-width: .9; }
+.staff-svg .bar { stroke: #8a93a3; stroke-width: 1; }
+.staff-svg .nh { fill: #e6e9ef; stroke: #e6e9ef; stroke-width: 1.2; }
+.staff-svg .nh.hollow { fill: none; }
+.staff-svg .stem, .staff-svg .flag { stroke: #e6e9ef; stroke-width: 1.2; fill: none; }
+.staff-svg .dot { fill: #e6e9ef; }
+.staff-svg .acc { fill: #e6e9ef; font: 15px "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif; }
+.staff-svg .clef { fill: #c9ced8; font: 38px "Noto Music", "Segoe UI Symbol", "Apple Symbols", serif; }
+.staff-svg .rest { fill: #8a93a3; }
+.staff-svg .mn.on .nh { fill: #3ddc84; stroke: #3ddc84; }
+.staff-svg .mn.on .nh.hollow { fill: none; }
+.staff-svg .mn.on .stem, .staff-svg .mn.on .flag { stroke: #3ddc84; }
+.staff-svg .mn.on .dot, .staff-svg .mn.on .acc { fill: #3ddc84; }
+.piano-svg .k.w.mel { fill: #5fb3ff; }
+.piano-svg .k.b.mel { fill: #2f7fd0; }

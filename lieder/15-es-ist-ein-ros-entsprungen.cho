@@ -5,34 +5,60 @@
 {key: D}
 {strum: D---D---}
 {bars: 2}
+
+{start_of_verse}
+{pickup: 2}
+Es [D:4]ist ein Ros ent[A:2]sprun[Hm:2]gen
+>a'2 a'4 a'4 h'4 a'4 a'2 fis'2
+[G:2]aus [D:2]einer [Hm:2]Wur[A:2]zel [D:4]zart,
+>g'2 fis'4 e'4~ e'4 d'2 cis'4 d'2
+wie [D:4]uns die Alten [A:2]sun[Hm:2]gen,
+>a'2 a'4 a'4 h'4 a'4 a'2 fis'2
+[G:2]von [D:2]Jesse [Hm:2]kam [A:2]die [D:4]Art
+>g'2 fis'4 e'4~ e'4 d'2 cis'4 d'2 r4
 {pickup: 1}
-
-{start_of_verse}
-Es [D]ist ein Ros ent[A]sprungen
-aus [G]einer Wurzel [A]zart,
-wie [D]uns die Alten [A]sungen,
-von [G]Jesse kam die [A]Art
-und [D]hat ein Blümlein [A]bracht
-[D]mitten im [G]kalten [A]Winter,
-wohl [D]zu der [A]halben [D]Nacht.
+und [A:2]hat ein [Hm:2]Blümlein [A:4]bracht
+>fis'4 e'4 cis'4 d'4 h4 a2 r4
+mit[D:4]ten im kalten [A:2]Win[Hm:2]ter,
+>a'4 a'4 a'4 h'4 a'4 a'2 fis'2
+[G:2]wohl [D:2]zu der [Hm:2]hal[A:2]ben [D:4]Nacht.
+>g'2 fis'4 e'4~ e'4 d'2 cis'4 d'2
 {end_of_verse}
 
 {start_of_verse}
-Das [D]Röslein, das ich [A]meine,
-da[G]von Jesaja [A]sagt,
-hat [D]uns gebracht al[A]leine
-Ma[G]rie, die reine [A]Magd.
-Aus [D]Gottes ewgem [A]Rat
-[D]hat sie ein [G]Kind ge[A]boren
-wohl [D]zu der [A]halben [D]Nacht.
+{pickup: 2}
+Das [D:4]Röslein, das ich [A:2]mei[Hm:2]ne,
+>a'2 a'4 a'4 h'4 a'4 a'2 fis'2
+[G:2]da[D:2]von Je[Hm:2]sa[A:2]ja [D:4]sagt,
+>g'2 fis'4 e'4~ e'4 d'2 cis'4 d'2
+hat [D:4]uns gebracht al[A:2]lei[Hm:2]ne
+>a'2 a'4 a'4 h'4 a'4 a'2 fis'2
+[G:2]Ma[D:2]rie, die [Hm:2]rei[A:2]ne [D:4]Magd.
+>g'2 fis'4 e'4~ e'4 d'2 cis'4 d'2 r4
+{pickup: 1}
+Aus [A:2]Gottes [Hm:2]ewgem [A:4]Rat
+>fis'4 e'4 cis'4 d'4 h4 a2 r4
+hat [D:4]sie ein Kind ge[A:2]bo[Hm:2]ren
+>a'4 a'4 a'4 h'4 a'4 a'2 fis'2
+[G:2]wohl [D:2]zu der [Hm:2]hal[A:2]ben [D:4]Nacht.
+>g'2 fis'4 e'4~ e'4 d'2 cis'4 d'2
 {end_of_verse}
 
 {start_of_verse}
-Das [D]Blümelein so [A]kleine,
-das [G]duftet uns so [A]süß;
-mit [D]seinem hellen [A]Scheine
-ver[G]treibt's die Finster[A]nis.
-Wahr [D]Mensch und wahrer [A]Gott,
-[D]hilft uns aus [G]allem [A]Leide,
-ret[D]tet von [A]Sünd und [D]Tod.
+{pickup: 2}
+Das [D:4]Blümelein so [A:2]klei[Hm:2]ne,
+>a'2 a'4 a'4 h'4 a'4 a'2 fis'2
+[G:2]das [D:2]duftet [Hm:2]uns [A:2]so [D:4]süß;
+>g'2 fis'4 e'4~ e'4 d'2 cis'4 d'2
+mit [D:4]seinem hellen [A:2]Schei[Hm:2]ne
+>a'2 a'4 a'4 h'4 a'4 a'2 fis'2
+[G:2]ver[D:2]treibt's die [Hm:2]Fins[A:2]ter[D:4]nis.
+>g'2 fis'4 e'4~ e'4 d'2 cis'4 d'2 r4
+{pickup: 1}
+Wahr [A:2]Mensch und [Hm:2]wahrer [A:4]Gott,
+>fis'4 e'4 cis'4 d'4 h4 a2 r4
+hilft [D:4]uns aus allem [A:2]Lei[Hm:2]de,
+>a'4 a'4 a'4 h'4 a'4 a'2 fis'2
+[G:2]ret[D:2]tet von [Hm:2]Sünd [A:2]und [D:4]Tod.
+>g'2 fis'4 e'4~ e'4 d'2 cis'4 d'2
 {end_of_verse}

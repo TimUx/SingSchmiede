@@ -37,6 +37,7 @@
         <div class="row wrap">
           <button id="pdfProgSing" title="Liedheft mit allen Liedern des Programms – nur Text, für alle, die singen">📄 Liedheft (PDF)</button>
           <button id="pdfProgGuitar" title="Gitarrenheft: Übersicht, dann ein Lied pro Seite mit Akkorden, Griffbildern, Tempo und Anschlag">🎸 Gitarrenheft (PDF)</button>
+          <button id="pdfProgPiano" title="Klavierheft: wie das Gitarrenheft, aber mit Tasten-Bildern statt Griffbildern">🎹 Klavierheft (PDF)</button>
         </div>
         <p class="muted small">Lieder im <b>Liederbuch</b> mit <b>+</b> hinzufügen · Reihenfolge per Ziehen ändern.</p>
       </div>
@@ -53,6 +54,7 @@
         <div class="row wrap">
           <button id="pdfSongSing" title="Gewähltes Lied als Textblatt (PDF)">📄 Textblatt (PDF)</button>
           <button id="pdfSongGuitar" title="Gewähltes Lied als Gitarrenblatt mit Akkorden und Griffbildern (PDF), in der aktuellen Transposition">🎸 Gitarrenblatt (PDF)</button>
+          <button id="pdfSongPiano" title="Gewähltes Lied als Klavierblatt mit Tasten-Bildern (PDF), in der aktuellen Transposition">🎹 Klavierblatt (PDF)</button>
         </div>
         <div class="row wrap">
           <button id="btnBundled" title="Gemeinfreie Weihnachtslieder, die mit SingSchmiede geliefert werden, ins Liederbuch übernehmen">🎄 Mitgelieferte Lieder</button>
@@ -92,15 +94,19 @@
       </div>
       <div class="row wrap">
         <label class="tog"><input type="checkbox" id="optCountIn"> Einzählen <kbd>E</kbd></label>
-        <label class="tog"><input type="checkbox" id="optClick"> Klick-Ton <kbd>K</kbd></label>
+        <label class="tog" title="Metronom-Klick während des Einzählens"><input type="checkbox" id="optClick"> Klick beim Einzählen <kbd>K</kbd></label>
         <label class="tog"><input type="checkbox" id="optLoop"> Abschnitt wiederholen <kbd>L</kbd></label>
         <label class="tog"><input type="checkbox" id="optBlack"> Beamer schwarz <kbd>B</kbd></label>
+        <span class="playmode">
+          <label class="tog" title="Begleitung: nur die Akkorde (Bass und Klavier) – die Melodie singen alle selbst"><input type="checkbox" id="optBacking"> 🎹 Begleitung <kbd>I</kbd></label>
+          <label class="tog" title="Musik: das ganze Lied mit Melodie, mehrstimmig"><input type="checkbox" id="optMusic"> 🎶 Musik <kbd>M</kbd></label>
+        </span>
       </div>
       <div class="sections" id="sections"></div>
     </div>
     <div class="previews">
       <div class="pv"><div class="pvhead">Beamer · Gesang</div><div class="pvbox"><iframe id="pvSing" src="view.html?mode=sing&amp;preview=1" title="Vorschau Gesang"></iframe></div></div>
-      <div class="pv"><div class="pvhead">Monitor · Gitarre</div><div class="pvbox"><iframe id="pvGuitar" src="view.html?mode=guitar&amp;preview=1" title="Vorschau Gitarre"></iframe></div></div>
+      <div class="pv"><div class="pvhead">Monitor · <select id="pvInstr" title="Welcher Instrumenten-Monitor in der Vorschau"><option value="guitar">Gitarre</option><option value="piano">Klavier</option></select></div><div class="pvbox"><iframe id="pvGuitar" src="view.html?mode=guitar&amp;preview=1" title="Vorschau Instrument"></iframe></div></div>
     </div>
   </section>
 
@@ -131,18 +137,32 @@
       </div>
     </section>
     <section class="card">
+      <h2>Begleitung und Musik</h2>
+      <div class="pm-box" id="pmChords">
+        <h3>🎹 Begleitung <span class="muted">– nur Akkorde</span> <kbd>I</kbd></h3>
+        <p class="muted small">Bass und Akkorde im Rhythmus des Anschlagmusters, wie eine Gitarre oder ein Klavier begleitet.
+          Die Melodie singen alle selbst – gut, wenn die Gitarre Pause macht.</p>
+        <div class="row"><span class="lbl w">Klang</span><select id="bkSound"><option value="piano">Klavier</option><option value="epiano">E-Piano</option><option value="organ">Orgel</option></select></div>
+      </div>
+      <div class="pm-box" id="pmMusic">
+        <h3>🎶 Musik <span class="muted">– das ganze Lied mit Melodie</span> <kbd>M</kbd></h3>
+        <p class="muted small">Spielt das Lied vollständig: Melodie, Begleitung und Bass – zum Mitsingen ohne Musiker oder als Musik im Hintergrund.</p>
+        <div class="row"><span class="lbl w">Besetzung</span><select id="bkStyle"><option value="festive">Festlich – Flöte, Glockenspiel, Streicher, Bass, Klavier</option><option value="melody">Klavier – Melodie, Akkorde und Bass</option></select></div>
+        <div class="row"><span class="lbl w"></span><small id="bkHint" class="muted"></small></div>
+      </div>
+      <div class="row"><span class="lbl w">Lautstärke</span><input type="range" id="bkVol" min="0" max="100" step="1"></div>
+      <div class="row"><span class="lbl w">Ausgabe</span><select id="bkOut"><option value="">Lautsprecher (eingebauter Klang)</option></select></div>
+      <div class="row"><span class="lbl w"></span><button id="btnMidi" title="Keyboard, Digitalpiano oder Synthesizer per USB/MIDI als Ausgabe verwenden">MIDI aktivieren</button></div>
+      <div id="midiDevs" class="muted small"></div>
+      <p class="muted small">Lautstärke und Ausgabe gelten für beides. Ein Keyboard oder Synthesizer erscheint unter „Ausgabe“, sobald MIDI aktiviert ist.</p>
+    </section>
+    <section class="card">
       <h2>Bildschirme</h2>
       <button id="btnScreens">Bildschirme erkennen</button>
       <div class="row"><span class="lbl w">Gesang</span><select id="scrSing"></select><button id="openSing">Öffnen</button></div>
       <div class="row"><span class="lbl w">Gitarre</span><select id="scrGuitar"></select><button id="openGuitar">Öffnen</button></div>
+      <div class="row"><span class="lbl w">Klavier</span><select id="scrPiano"></select><button id="openPiano">Öffnen</button></div>
       <p class="muted small">Im geöffneten Fenster einmal klicken (oder <kbd>F</kbd>) → Vollbild.</p>
-    </section>
-    <section class="card">
-      <h2>MIDI / DJ-Controller</h2>
-      <button id="btnMidi">MIDI aktivieren</button>
-      <div id="midiDevs" class="muted small"></div>
-      <div id="midiLast" class="muted small"></div>
-      <table class="map" id="midiMap"></table>
     </section>
     <section class="card">
       <h2>Tastatur</h2>
@@ -154,6 +174,7 @@
 <script src="js/common.js" charset="utf-8"></script>
 <script src="js/lieder.js" charset="utf-8"></script>
 <script src="js/print.js" charset="utf-8"></script>
+<script src="js/backing.js" charset="utf-8"></script>
 <script src="js/control.js" charset="utf-8"></script>
 </body>
 </html>

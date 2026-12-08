@@ -4,32 +4,49 @@
 {time: 3/4}
 {key: D}
 {strum: D-D-D-}
-{bars: 4}
+{bars: 2}
+{pickup: 1}
 
 {start_of_verse}
-[D]Schneeflöckchen, [A]Weißröckchen,
-[A]wann kommst du ge[D]schneit?
-[D]Du wohnst in den [G]Wolken,
-[A]dein Weg ist so [D]weit.
+Schnee[D:3]flöckchen, Weiß[A7:3]röckchen,
+>fis'8 g'8 a'4 a'4 h'4 e'4 e'4
+wann [A7:3]kommst du ge[D:3]schneit?
+>e'8 fis'8 g'4 g'4 a'4 fis'2
+Du [D:3]wohnst in den [A7:3]Wolken,
+>fis'8 g'8 a'4 a'4 d''4 cis''4 h'4
+dein [A7:3]Weg ist so [D:3]weit.
+>a'8 g'8 fis'4 g'4 e'4 d'2.
 {end_of_verse}
 
 {start_of_verse}
-[D]Komm, setz dich ans [A]Fenster,
-[A]du lieblicher [D]Stern,
-[D]malst Blumen und [G]Blätter,
-[A]wir haben dich [D]gern.
+Komm, [D:3]setz dich ans [A7:3]Fenster,
+>fis'8 g'8 a'4 a'4 h'4 e'4 e'4
+du [A7:3]lieblicher [D:3]Stern,
+>e'8 fis'8 g'4 g'4 a'4 fis'2
+malst [D:3]Blumen und [A7:3]Blätter,
+>fis'8 g'8 a'4 a'4 d''4 cis''4 h'4
+wir [A7:3]haben dich [D:3]gern.
+>a'8 g'8 fis'4 g'4 e'4 d'2.
 {end_of_verse}
 
 {start_of_verse}
-[D]Schneeflöckchen, du [A]deckst uns
-[A]die Blümelein [D]zu,
-[D]dann schlafen sie [G]sicher
-[A]in himmlischer [D]Ruh.
+Schnee[D:3]flöckchen, du [A7:3]deckst uns
+>fis'8 g'8 a'4 a'4 h'4 e'4 e'4
+die [A7:3]Blümelein [D:3]zu,
+>e'8 fis'8 g'4 g'4 a'4 fis'2
+dann [D:3]schlafen sie [A7:3]sicher
+>fis'8 g'8 a'4 a'4 d''4 cis''4 h'4
+in [A7:3]himmlischer [D:3]Ruh.
+>a'8 g'8 fis'4 g'4 e'4 d'2.
 {end_of_verse}
 
 {start_of_verse}
-[D]Schneeflöckchen, [A]Weißröckchen,
-[A]komm zu uns ins [D]Tal,
-[D]dann bau'n wir den [G]Schneemann
-[A]und werfen den [D]Ball.
+Schnee[D:3]flöckchen, Weiß[A7:3]röckchen,
+>fis'8 g'8 a'4 a'4 h'4 e'4 e'4
+komm [A7:3]zu uns ins [D:3]Tal,
+>e'8 fis'8 g'4 g'4 a'4 fis'2
+dann [D:3]bau'n wir den [A7:3]Schneemann
+>fis'8 g'8 a'4 a'4 d''4 cis''4 h'4
+und [A7:3]werfen den [D:3]Ball.
+>a'8 g'8 fis'4 g'4 e'4 d'2.
 {end_of_verse}

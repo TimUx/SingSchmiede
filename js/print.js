@@ -1,9 +1,10 @@
 /* SingSchmiede – Liedhefte als PDF (über den Druckdialog des Browsers: „Als PDF speichern“)
  *
- * BT.printBook({ mode: 'sing' | 'guitar', title, date, songs: [parsedSong, …] })
+ * BT.printBook({ mode: 'sing' | 'guitar' | 'piano', title, date, songs: [parsedSong, …] })
  *   sing   = Liedheft für alle, die singen: nur Text, groß und gut lesbar
  *   guitar = Gitarrenheft: ein Lied pro Seite, Akkorde über dem Text, Griffbilder,
  *            Tonart, Kapo, Tempo, Takt und Anschlag; vorne eine Übersicht
+ *   piano  = Klavierheft: wie das Gitarrenheft, aber mit Tasten-Bildern
  */
 (function (global) {
   'use strict';
@@ -26,7 +27,7 @@
     return out;
   }
 
-  function strumHTML(pattern, bpb) {
+  function strumHTML(pattern, bpb, piano) {
     const n = pattern.length, per = n / bpb;
     const lab = i => {
       if (per === 2) return i % 2 ? '+' : String(i / 2 + 1);
@@ -34,13 +35,15 @@
       if (per === 1) return String(i + 1);
       return '';
     };
-    const sym = c => ({ D: '↓', d: '↓', U: '↑', u: '↑', X: '✕', x: '✕' }[c] || '·');
+    const sym = piano
+      ? c => ({ D: '●', d: '●', U: '•', u: '•', X: '✕', x: '✕' }[c] || '·')
+      : c => ({ D: '↓', d: '↓', U: '↑', u: '↑', X: '✕', x: '✕' }[c] || '·');
     return '<span class="strum">' + pattern.split('').map((c, i) =>
       `<span class="sl${/[-.]/.test(c) ? ' rest' : ''}"><b>${sym(c)}</b><i>${lab(i)}</i></span>`).join('') + '</span>';
   }
 
   // Zeile mit Akkorden über den Silben
-  function chordLineHTML(l, song) {
+  function chordLineHTML(l, song, staff) {
     const cs = l.chords;
     let h = '';
     if (!cs.length) h = `<span class="ck"><b></b><i>${esc(l.text) || '&nbsp;'}</i></span>`;
@@ -54,7 +57,8 @@
     }
     const bars = l.beats / song.bpb;
     const len = `<span class="len">${+bars.toFixed(1)} T</span>`;
-    return `<div class="cl${l.instrumental ? ' instr' : ''}">${h}${len}</div>`;
+    const st = staff && l.melody && l.melody.length ? `<div class="staff">${BT.staffSVG(l, song)}</div>` : '';
+    return `<div class="cl${l.instrumental ? ' instr' : ''}${st ? ' wst' : ''}">${st}${h}${len}</div>`;
   }
 
   /* ---------- Liedheft für alle, die singen ---------- */
@@ -73,36 +77,39 @@
   }
 
   /* ---------- Gitarrenheft ---------- */
-  function guitarSong(song, no) {
+  function guitarSong(song, no, piano) {
+    if (piano) song = BT.concertSong(song);
     const info = [];
     if (song.key) info.push(`Tonart <b>${esc(song.key)}</b>`);
-    if (song.capo) info.push(`Kapo <b>${song.capo}. Bund</b>`);
+    if (song.capo && !piano) info.push(`Kapo <b>${song.capo}. Bund</b>`);
+    if (song.capoShift) info.push(`klingend <b>(Gitarre mit Kapo ${song.capoShift})</b>`);
     if (song.transpose) info.push(`transponiert <b>${song.transpose > 0 ? '+' : ''}${song.transpose}</b>`);
     info.push(`Tempo <b>${Math.round(song.bpm)}</b> BPM`);
     info.push(`Takt <b>${esc(song.time)}</b>`);
     info.push(`Dauer ca. <b>${BT.fmtTime(song.totalBeats * 60 / song.bpm)}</b>`);
     const strums = [...new Set(song.lines.map(l => l.strum).filter(Boolean))];
     const diag = chordsUsed(song).map(n => {
-      const svg = BT.chordDiagram(n, song.german);
-      return `<figure class="cd"><figcaption>${esc(n)}</figcaption>${svg || '<div class="nodiag">?</div>'}</figure>`;
+      const svg = piano ? BT.pianoSVG(n, song.german) : BT.chordDiagram(n, song.german);
+      return `<figure class="cd${piano ? ' pk' : ''}"><figcaption>${esc(n)}</figcaption>${svg || '<div class="nodiag">?</div>'}</figure>`;
     }).join('');
     let h = `<article class="song gsong"><header><h2>${no ? `<span class="no">${no}</span>` : ''}${esc(song.title)}</h2>` +
       (song.artist ? `<div class="artist">${esc(song.artist)}</div>` : '') +
       `<div class="info">${info.join('<span class="sep">·</span>')}</div>` +
-      (strums.length ? `<div class="strums">Anschlag ${strums.map(p => strumHTML(p, song.bpb)).join(' ')}</div>` : '') +
+      (strums.length ? `<div class="strums">${piano ? 'Rhythmus' : 'Anschlag'} ${strums.map(p => strumHTML(p, song.bpb, piano)).join(' ')}</div>` : '') +
       `<div class="diags">${diag}</div></header>`;
     const secs = sectionsOf(song);
     // Passt das Lied nicht auf eine Seite und sind die Zeilen kurz → zweispaltig
     const nLines = secs.reduce((n, s) => n + (s.repeat ? 1 : s.lines.length), 0);
-    const estMM = 62 + (diag ? 0 : -20) + nLines * 8.4 + secs.length * 6.5;
+    const staves = piano && song.melody && song.melody.length > 0;
+    const estMM = 62 + (diag ? (piano ? 6 : 0) : -20) + nLines * (staves ? 23 : 8.4) + secs.length * 6.5;
     const maxLen = Math.max(0, ...song.lines.map(l => l.text.length + (l.instrumental ? l.chords.length * 4 : 0)));
-    const two = estMM > 265 && maxLen <= 46;
+    const two = !staves && estMM > 265 && maxLen <= 46;
     h += `<div class="body${two ? ' two' : ''}">`;
     for (const s of secs) {
       const cls = s.kind === 'chorus' ? ' chorus' : '';
       if (s.repeat) { h += `<section class="sec rep${cls}"><h3>${esc(s.label || 'Refrain')}</h3><p class="again">wie oben</p></section>`; continue; }
-      h += `<section class="sec${cls}">` + (s.label ? `<h3>${esc(s.label)}</h3>` : '') +
-        s.lines.map(l => chordLineHTML(l, song)).join('') + '</section>';
+      h += `<section class="sec${cls}${staves ? ' wst' : ''}">` + (s.label ? `<h3>${esc(s.label)}</h3>` : '') +
+        s.lines.map(l => chordLineHTML(l, song, staves)).join('') + '</section>';
     }
     return h + '</div></article>';
   }
@@ -159,6 +166,26 @@
     .cd { width: 17mm; text-align: center; }
     .cd figcaption { font-weight: 800; font-size: 11pt; }
     .cd svg { width: 17mm; height: auto; display: block; }
+    .cd.pk { width: 34mm; }
+    .cd.pk svg { width: 34mm; }
+    .piano-svg .k { stroke: #222; stroke-width: .7; }
+    .piano-svg .k.w { fill: #fff; }
+    .piano-svg .k.b { fill: #222; }
+    .piano-svg .k.w.on { fill: #4a8fe0; }
+    .piano-svg .k.b.on { fill: #1d5fb0; }
+    .piano-svg .k.bass { fill: #f2a54a; }
+    .piano-svg .mid-c { fill: #999; }
+    .cl.wst { flex-wrap: wrap; break-inside: avoid; margin-top: 1.5mm; }
+    .cl .staff { flex-basis: 100%; }
+    .cl .staff svg { height: 14mm; width: auto; max-width: 100%; display: block; }
+    .staff-svg .sl, .staff-svg .bar { stroke: #555; stroke-width: .8; }
+    .sec.wst { break-inside: auto; }
+    .staff-svg .nh, .staff-svg .stem, .staff-svg .flag { stroke: #111; stroke-width: 1.4; fill: none; }
+    .staff-svg .nh { fill: #111; }
+    .staff-svg .nh.hollow { fill: none; }
+    .staff-svg .dot, .staff-svg .acc, .staff-svg .rest { fill: #111; }
+    .staff-svg .acc { font: 13px "Noto Sans Symbols 2", "Segoe UI Symbol", "DejaVu Sans", sans-serif; }
+    .staff-svg .clef { fill: #111; font: 38px "Noto Music", "Segoe UI Symbol", "Apple Symbols", serif; }
     .nodiag { height: 17mm; display: flex; align-items: center; justify-content: center; color: #aaa; border: .25mm dashed #ccc; border-radius: 1mm; }
     .chord-svg .fret { stroke: #888; stroke-width: 1; }
     .chord-svg .string { stroke: #444; stroke-width: 1.1; }
@@ -183,20 +210,22 @@
 
   function buildHTML({ mode, title, date, songs }) {
     const many = songs.length > 1;
-    const kind = mode === 'guitar' ? (many ? 'Gitarrenheft' : 'Gitarrenblatt') : (many ? 'Liedheft' : 'Textblatt');
+    const kind = { guitar: many ? 'Gitarrenheft' : 'Gitarrenblatt', piano: many ? 'Klavierheft' : 'Klavierblatt' }[mode] ||
+      (many ? 'Liedheft' : 'Textblatt');
+    const instr = mode === 'guitar' || mode === 'piano';
     let body = '';
     if (many) {
       body += `<div class="cover"><div class="brand">SingSchmiede · ${kind}</div><h1>${esc(title || 'Programm')}</h1>` +
         (date ? `<div class="date">${esc(fmtDate(date))}</div>` : '') +
-        (mode === 'guitar' ? guitarOverview(songs) : `<ol class="toc">${songs.map(s => `<li>${esc(s.title)}</li>`).join('')}</ol>`) +
+        (instr ? guitarOverview(songs) : `<ol class="toc">${songs.map(s => `<li>${esc(s.title)}</li>`).join('')}</ol>`) +
         '</div>';
     }
-    body += songs.map((s, i) => (mode === 'guitar' ? guitarSong : singSong)(s, many ? i + 1 : 0)).join('');
+    body += songs.map((s, i) => instr ? guitarSong(s, many ? i + 1 : 0, mode === 'piano') : singSong(s, many ? i + 1 : 0)).join('');
     const docTitle = `${many ? title || 'Programm' : songs[0].title} – ${kind}`;
     return {
       title: docTitle,
       html: `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${esc(docTitle)}</title><style>${CSS}</style></head>` +
-        `<body class="${mode === 'guitar' ? 'guitar' : 'sing'}">${body}</body></html>`
+        `<body class="${instr ? 'guitar' + (mode === 'piano' ? ' piano' : '') : 'sing'}">${body}</body></html>`
     };
   }
 

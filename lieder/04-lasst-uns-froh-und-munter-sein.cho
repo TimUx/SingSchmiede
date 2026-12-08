@@ -7,40 +7,53 @@
 {bars: 2}
 
 {start_of_verse}
-[D]Lasst uns froh und [A]munter sein
-[A]und uns recht von [D]Herzen freun!
+[D:8]Lasst uns froh und munter sein
+>a'4 a'4 a'8 h'8 a'8 g'8 fis'4 fis'4 fis'4 r4
+[A7:8]und uns recht von Herzen freun!
+>g'4 g'4 g'8 a'8 g'8 fis'8 e'4 e'4 e'4 r4
 {end_of_verse}
 
 {start_of_chorus}
-[D]Lustig, lustig, [G]tralleralera,
-[A]bald ist Nikolaus[D]abend da,
-[A]bald ist Nikolaus[D]abend da!
+[D:8]Lustig, lustig, tralleralera,
+>d'4 e'4 fis'4 g'4 a'8 h'8 a'8 h'8 a'4 r4
+[D:5]bald ist Nikolausa[A7:1]bend [D:2]da,
+>d''4 a'4 a'8 h'8 a'8 g'8 fis'4 e'4 a'4 r4
+[D:5]bald ist Nikolausa[A7:1]bend [D:2]da!
+>d''4 a'4 a'8 h'8 a'8 g'8 fis'4 e'4 d'4 r4
 {end_of_chorus}
 
 {start_of_verse}
-[D]Dann stell ich den [A]Teller auf,
-[A]Niklaus legt ge[D]wiss was drauf.
+[D:8]Dann stell ich den Teller auf,
+>a'4 a'4 a'8 h'8 a'8 g'8 fis'4 fis'4 fis'4 r4
+[A7:8]Niklaus legt gewiss was drauf.
+>g'4 g'4 g'8 a'8 g'8 fis'8 e'4 e'4 e'4 r4
 {end_of_verse}
 
 {chorus}
 
 {start_of_verse}
-[D]Wenn ich schlaf, dann [A]träume ich:
-[A]Jetzt bringt Niklaus [D]was für mich.
+[D:8]Wenn ich schlaf, dann träume ich:
+>a'4 a'4 a'8 h'8 a'8 g'8 fis'4 fis'4 fis'4 r4
+[A7:8]Jetzt bringt Niklaus was für mich.
+>g'4 g'4 g'8 a'8 g'8 fis'8 e'4 e'4 e'4 r4
 {end_of_verse}
 
 {chorus}
 
 {start_of_verse}
-[D]Wenn ich aufge[A]standen bin,
-[A]lauf ich schnell zum [D]Teller hin.
+[D:8]Wenn ich aufgestanden bin,
+>a'4 a'4 a'8 h'8 a'8 g'8 fis'4 fis'4 fis'4 r4
+[A7:8]lauf ich schnell zum Teller hin.
+>g'4 g'4 g'8 a'8 g'8 fis'8 e'4 e'4 e'4 r4
 {end_of_verse}
 
 {chorus}
 
 {start_of_verse}
-[D]Niklaus ist ein [A]guter Mann,
-[A]dem man nicht genug [D]danken kann.
+[D:8]Niklaus ist ein guter Mann,
+>a'4 a'4 a'8 h'8 a'8 g'8 fis'4 fis'4 fis'4 r4
+[A7:8]dem man nicht genug danken kann.
+>g'4 g'4 g'8 a'8 g'8 fis'8 e'4 e'4 e'4 r4
 {end_of_verse}
 
 {chorus}
