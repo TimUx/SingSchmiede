@@ -221,7 +221,8 @@
             const lastC = [...song.sections].reverse().find(s => s.kind === 'chorus' && s.lines.length);
             if (lastC) {
               const s = newSec('chorus', val || lastC.label, false);
-              s.lines = lastC.lines.map(l => ({ ...l, chords: l.chords.map(c => ({ ...c })) }));
+              s.repeat = true;  // Wiederholung – im Liedheft „wie oben“
+              s.lines =lastC.lines.map(l => ({ ...l, chords: l.chords.map(c => ({ ...c })) }));
               sec = null;
             } else song.warnings.push('{chorus} ohne vorherigen Refrain');
             break;

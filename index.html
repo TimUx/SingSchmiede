@@ -34,6 +34,10 @@
         </div>
         <ol id="progList" class="setlist prog"></ol>
         <div id="progInfo" class="muted small"></div>
+        <div class="row wrap">
+          <button id="pdfProgSing" title="Liedheft mit allen Liedern des Programms – nur Text, für alle, die singen">📄 Liedheft (PDF)</button>
+          <button id="pdfProgGuitar" title="Gitarrenheft: Übersicht, dann ein Lied pro Seite mit Akkorden, Griffbildern, Tempo und Anschlag">🎸 Gitarrenheft (PDF)</button>
+        </div>
         <p class="muted small">Lieder im <b>Liederbuch</b> mit <b>+</b> hinzufügen · Reihenfolge per Ziehen ändern.</p>
       </div>
 
@@ -45,6 +49,10 @@
           <label class="btn">Dateien laden<input type="file" id="fileIn" multiple accept=".cho,.chopro,.chordpro,.crd,.pro,.txt" hidden></label>
           <button id="btnExport" title="Gewähltes Lied als .cho speichern">Export</button>
           <button id="btnDel" class="danger" title="Lied aus dem Liederbuch löschen">Löschen</button>
+        </div>
+        <div class="row wrap">
+          <button id="pdfSongSing" title="Gewähltes Lied als Textblatt (PDF)">📄 Textblatt (PDF)</button>
+          <button id="pdfSongGuitar" title="Gewähltes Lied als Gitarrenblatt mit Akkorden und Griffbildern (PDF), in der aktuellen Transposition">🎸 Gitarrenblatt (PDF)</button>
         </div>
         <div class="row wrap">
           <button id="btnBundled" title="Gemeinfreie Weihnachtslieder, die mit SingSchmiede geliefert werden, ins Liederbuch übernehmen">🎄 Mitgelieferte Lieder</button>
@@ -145,6 +153,7 @@
 
 <script src="js/common.js" charset="utf-8"></script>
 <script src="js/lieder.js" charset="utf-8"></script>
+<script src="js/print.js" charset="utf-8"></script>
 <script src="js/control.js" charset="utf-8"></script>
 </body>
 </html>

@@ -513,6 +513,23 @@
     const it = curEvent().items;
     loadSong(it[Math.min(Math.max(S.plPos, 0), it.length - 1)] || LIB[0].id);
   };
+  /* ---------- PDF (Liedheft / Gitarrenheft über den Druckdialog) ---------- */
+  function printProgram(mode) {
+    const ev = curEvent();
+    const songs = ev.items.map(libGet).filter(Boolean).map(x => BT.parseSong(x.src));
+    if (!songs.length) { alert('Das Programm ist noch leer – Lieder im Liederbuch mit + hinzufügen.'); return; }
+    BT.printBook({ mode, title: ev.name || 'Programm', date: ev.date, songs });
+  }
+  function printCurrent(mode) {
+    if (!S.song || !S.song.lines.length) { alert('Kein Lied gewählt.'); return; }
+    // Gitarrenblatt in der aktuellen Transposition, Textblatt ohne Akkorde
+    BT.printBook({ mode, songs: [mode === 'guitar' ? S.song : S.base] });
+  }
+  $('#pdfProgSing').onclick = () => printProgram('sing');
+  $('#pdfProgGuitar').onclick = () => printProgram('guitar');
+  $('#pdfSongSing').onclick = () => printCurrent('sing');
+  $('#pdfSongGuitar').onclick = () => printCurrent('guitar');
+
   $('#btnExport').onclick = () => {
     const x = libGet(S.songId);
     if (x) download(BT.songTitle(x.src) + '.cho', x.src);

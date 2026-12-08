@@ -43,6 +43,23 @@ kompletter Text mit Akkorden (mitscrollend) und Ablaufleiste des Songs.
 - **N / P** (oder MIDI) springt zum nächsten / vorigen Lied im Programm.
 - Am Liedende zeigt der Beamer **„Als Nächstes: …“**, der Gitarrenmonitor ebenfalls.
 
+## Liedhefte als PDF
+
+Im Tab **Programm** gibt es zwei Hefte für die ganze Veranstaltung:
+
+- **📄 Liedheft** – für alle, die singen: Titelseite mit Inhaltsverzeichnis, dann alle Lieder
+  nur mit Text, groß gesetzt. Refrains sind eingerückt, Wiederholungen stehen als „wie oben“ da.
+- **🎸 Gitarrenheft** – für die Begleitung: Übersicht mit Tonart, Kapo, Tempo, Takt und Dauer,
+  dann ein Lied pro Seite mit Akkorden über den Silben, Griffbildern aller Akkorde,
+  Anschlagmuster und der Zeilenlänge in Takten (lange Lieder automatisch zweispaltig).
+
+Im **Liederbuch** gibt es dasselbe für das gewählte Lied (**Textblatt** / **Gitarrenblatt**);
+das Gitarrenblatt nimmt dabei die aktuelle Transposition mit.
+
+Es öffnet sich der Druckdialog des Browsers: als Ziel **„Als PDF speichern“** wählen
+(oder direkt drucken). Tipp: „Kopf- und Fußzeilen“ ausschalten – die Seitenzahlen setzt
+SingSchmiede selbst.
+
 ## Mitgelieferte Lieder
 
 Im Ordner [`lieder/`](lieder/) liegen gemeinfreie Advents- und Weihnachtslieder (Texter und Komponisten
