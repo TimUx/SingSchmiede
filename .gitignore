@@ -11,3 +11,6 @@ lieder-privat/
 video/audio/
 video/*.mp4
 video/*.srt
+
+# Daten der App (Liederbuch, Veranstaltungen, Sicherungen) – enthalten auch private Lieder
+daten/

@@ -18,7 +18,7 @@ body.mode-instr #guitar { display: flex; }
 @keyframes pulse { from { transform: scale(1.25); opacity: .4; } to { transform: scale(1); opacity: 1; } }
 body.mode-instr .countin { font-size: 22vh; background: rgba(0, 0, 0, .45); align-items: flex-start; padding-top: 14vh; }
 .fs-hint {
-  position: fixed; bottom: 2vh; right: 2vw; background: #222; color: #aaa; padding: .6em 1em; border-radius: .5em;
+  position: fixed; bottom: 7vh; right: 2vw; background: #222; color: #aaa; padding: .6em 1em; border-radius: .5em;
   font-size: 15px; opacity: 0; transition: opacity .6s; pointer-events: none; z-index: 50;
 }
 .fs-hint.on { opacity: 1; }

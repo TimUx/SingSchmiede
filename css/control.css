@@ -138,3 +138,83 @@ button.wide { width: 100%; margin-bottom: 4px; }
 .pm-box h3 .muted { font-weight: 400; }
 .pm-box.on { border-color: #a678ff; box-shadow: 0 0 0 1px #a678ff inset; }
 #bkHint.warn { color: #f0b94a; }
+
+/* ---------- Kopfzeile: Modus, Anzeigen, Datenordner, Hilfe ---------- */
+.modesw { display: inline-flex; border: 1px solid #343b4b; border-radius: 7px; overflow: hidden; flex: none; }
+.modesw button { border: 0; border-radius: 0; padding: 4px 10px; font-size: 13px; background: #1a1f29; color: var(--muted); }
+.modesw button.on { background: #2c3344; color: var(--fg); font-weight: 700; }
+.modesw #modeLive.on { background: var(--red); color: #fff; }
+.scrpills { display: inline-flex; gap: 4px; flex: none; }
+.scrpills button { padding: 3px 8px; font-size: 12px; border-radius: 12px; color: var(--muted); }
+.scrpills button::before { content: '●'; margin-right: 4px; color: #4a5263; }
+.scrpills button.on { color: var(--fg); border-color: #2f6b47; cursor: default; }
+.scrpills button.on::before { color: var(--ok); }
+.stat { padding: 4px 10px; font-size: 12px; border-radius: 12px; white-space: nowrap; flex: none; }
+.stat.ok { color: #9be8bd; border-color: #2f6b47; }
+.stat.warn { color: #ffd27a; border-color: #7a5d1d; background: #2a2312; }
+.stat.err { color: #fff; border-color: var(--red); background: #5a1f1c; }
+.help { width: 30px; padding: 4px 0; border-radius: 50%; font-weight: 800; flex: none; }
+
+/* Live-Modus: alles Vorbereitende ausblenden */
+body.live .prep-only { display: none !important; }
+body.live .setlist { max-height: none; }
+body.live .setlist li .x, body.live .liblist li .add { display: none; }
+body.live .setlist.prog li { padding: 8px 10px; font-size: 15px; }
+body.live .top { box-shadow: inset 0 -2px 0 var(--red); }
+
+/* Liedwechsel */
+.songnav { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.songnav button { white-space: nowrap; }
+.songnav button.next { background: #1d2c44; border-color: #2e4d7a; }
+.songnav button:disabled { opacity: .35; cursor: default; }
+.nextinfo { flex: 1; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+
+/* Kompakte Knopfreihen, „Mehr“-Menü */
+.evbtns { display: inline-flex; gap: 6px; }
+.pdfrow button { padding: 5px 8px; font-size: 13px; }
+details.menu { position: relative; }
+details.menu summary { list-style: none; }
+details.menu summary::-webkit-details-marker { display: none; }
+.menu-pop {
+  position: fixed; z-index: 30; min-width: 250px; background: #1c212b;
+  border: 1px solid #3a4254; border-radius: 8px; padding: 6px; box-shadow: 0 8px 24px #0009;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.menu-pop button, .menu-pop .btn { text-align: left; background: none; border-color: transparent; }
+.menu-pop button:hover, .menu-pop .btn:hover { background: #2c3344; }
+.menu-pop .mh { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; padding: 6px 8px 2px; }
+details.more { margin-top: 6px; }
+details.more summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+
+/* Hinweis mit „Rückgängig“ */
+.toast {
+  position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  background: #232937; border: 1px solid #3a4254; border-radius: 8px; padding: 8px 10px 8px 14px; z-index: 100;
+  display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 24px #0009; transition: .2s; max-width: 80vw;
+}
+.toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast button { background: var(--acc); color: #2a2000; border-color: var(--acc); font-weight: 700; }
+
+/* Dialoge */
+.dlg { background: var(--card); color: var(--fg); border: 1px solid #3a4254; border-radius: 10px; max-width: 520px; padding: 18px 20px; }
+.dlg.wide { max-width: 640px; width: 92vw; }
+.dlg::backdrop { background: #000a; }
+.dlg h2 { font-size: 15px; color: var(--fg); }
+.dlg code { background: #0f1218; padding: 1px 4px; border-radius: 4px; }
+.row.end { justify-content: flex-end; margin-top: 14px; }
+
+/* Laptop-Bildschirme: linke Spalte scrollt, Editor bleibt brauchbar groß */
+.col.left { overflow-y: auto; }
+.card.edcard { min-height: 320px; }
+.liblist { max-height: 42vh; }
+@media (max-width: 1400px) {
+  .grid { grid-template-columns: 270px 1fr 285px; }
+  .brand { font-size: 14px; }
+  .songinfo #songMeta { display: none; }
+}
+
+.pdfrow button, .tab .row button, .tab .row .btn { white-space: nowrap; }
+.pdfrow { gap: 5px; }
+body.live .pm-box .lbl.w:empty { display: none; }
+.col.left { overflow-x: hidden; }
+.evbtns button { padding: 6px 7px; }

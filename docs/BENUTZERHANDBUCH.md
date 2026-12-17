@@ -44,25 +44,34 @@ die Band passt sich an. Der Bediener korrigiert live per Presenter oder Tastatur
 
 ![Steuerpult](screenshots/steuerpult.png)
 
-- **Kopfzeile:** Titel des Liedes, Tonart und Takt; rechts Zeile, Takt, Abschnitt und Zeit.
+- **Kopfzeile:** links der Schalter **✎ Vorbereiten / ● Live** (siehe [Kapitel 5](#5-live-bedienen)), dann Titel,
+  Tonart und Takt des Liedes; Zeile, Takt, Abschnitt und Zeit. Rechts:
+  - **Beamer · Gitarre · Klavier** – grün, wenn die Anzeige offen und verbunden ist; ein Klick auf eine graue öffnet sie.
+  - **Datenordner** – ✓ grün, wenn alles im Datenordner gespeichert ist (siehe [Kapitel 12](#12-daten-und-sicherung)).
+  - **?** – Tasten und Hilfe (auch mit `F1`).
 - **Links – Programm / Liederbuch:** Veranstaltung wählen, Programm ordnen, Lieder suchen und laden.
+  Seltener Gebrauchtes (PDF des Liedes, Export, Löschen, Sicherung) steckt im Menü **⋯** unter dem Liederbuch.
   Darunter der **Editor** für das gewählte Lied (Änderungen wirken sofort).
 - **Mitte – Transport:** Start/Pause, Zeile vor/zurück, *Zeile* (neu beginnen), *Anfang*.
   Darunter Tempo (± / Tap / Original), Transponieren, Schalter für Einzählen, Klick, Abschnitt wiederholen
   und Beamer schwarz, die Wahl **🎹 Begleitung** / **🎶 Musik** und Knöpfe für jeden Abschnitt des Liedes.
+  Ganz unten **◀ Voriges Lied** / **Nächstes Lied ▶** mit dem Titel, der als Nächstes kommt.
 - **Vorschau:** zeigt verkleinert, was gerade auf dem Beamer und auf dem Monitor zu sehen ist
   (der Monitor lässt sich zwischen Gitarre und Klavier umschalten).
-- **Rechts – Karten:** Pausenbildschirm, Begleitung und Musik, Bildschirme, Tastatur-Übersicht.
+- **Rechts – Karten:** Pausenbildschirm, Begleitung und Musik (Keyboard/MIDI aufklappbar), Bildschirme.
 
 ## 3. Einen Liederabend vorbereiten
 
 ### Lieder ins Liederbuch holen
 
 - **Liederbuch:** alle Lieder an einem Ort. Suche nach Titel, Interpret oder Textstelle.
-  Neue Lieder anlegen, `.cho`/`.txt`-Dateien laden (auch per Drag & Drop), einzeln exportieren.
+  Neue Lieder anlegen, `.cho`/`.txt`-Dateien laden (auch per Drag & Drop), über **⋯** exportieren oder löschen.
 - **Veranstaltungen:** beliebig viele, z. B. „Adventssingen 2026“ oder „Mitsingabend Sommerfest“ –
   jede mit Name, Datum und eigenem **Programm**. Lieder im Liederbuch mit **+** ins Programm setzen,
-  Reihenfolge per Ziehen ändern, mit **✕** entfernen. Mit **⧉** eine Veranstaltung als Vorlage kopieren.
+  Reihenfolge per Ziehen ändern, mit **✕** entfernen. **✎** benennt um, **+** legt eine neue an,
+  **⧉** kopiert die aktuelle als Vorlage, **🗑** löscht sie.
+- **Versehen?** Nach dem Löschen eines Liedes, einer Veranstaltung oder einem ✕ im Programm erscheint unten
+  10 Sekunden lang **Rückgängig**.
 - **N / P** springt zum nächsten / vorigen Lied im Programm.
 - Am Liedende zeigt der Beamer **„Als Nächstes: …“**, der Gitarrenmonitor ebenfalls.
 
@@ -112,7 +121,14 @@ Zusätzliche Berechtigungen → Automatischer Vollbildmodus* die Seite von SingS
 
 ## 5. Live bedienen
 
-1. Lied im Programm wählen (oder **N** / **P**).
+![Steuerpult im Live-Modus](screenshots/steuerpult-live.png)
+
+Vor Beginn oben links auf **● Live** schalten. Dann ist alles ausgeblendet, was das Programm verändern kann
+(Editor, Löschen, Umsortieren, Einstellungen) – übrig bleiben Programm, Transport, Pausenbild und Lautstärke.
+Mit **✎ Vorbereiten** kommt alles zurück. Läuft gerade ein Lied, fragt SingSchmiede nach, bevor ein Klick ins
+Programm oder Liederbuch zu einem anderen Lied wechselt.
+
+1. Lied im Programm wählen (oder **Nächstes Lied ▶**, **N** / **P**).
 2. **Leertaste** – es wird ein Takt eingezählt (groß auf allen Anzeigen), dann läuft das Lied.
 3. Singt die Gruppe schneller oder langsamer: Tempo mit **+ / −** anpassen oder **T** im Takt tippen.
 4. Verpasst jemand den Einsatz: **R** startet die aktuelle Zeile neu, **← / →** springen zeilenweise,
@@ -206,18 +222,18 @@ Mit **W** (oder dem Button) erscheint auf dem Beamer statt des Textes ein Pausen
 
 ![Liedheft, Gitarrenheft und Klavierheft](screenshots/hefte.png)
 
-Im Tab **Programm** gibt es zwei Hefte für die ganze Veranstaltung:
+Im Tab **Programm** gibt es unter **PDF** drei Hefte für die ganze Veranstaltung:
 
-- **📄 Liedheft** – für alle, die singen: Titelseite mit Inhaltsverzeichnis, dann alle Lieder
+- **📄 Text** (Liedheft) – für alle, die singen: Titelseite mit Inhaltsverzeichnis, dann alle Lieder
   nur mit Text, groß gesetzt. Refrains sind eingerückt, Wiederholungen stehen als „wie oben“ da.
-- **🎸 Gitarrenheft** / **🎹 Klavierheft** – für die Begleitung: Übersicht mit Tonart, Kapo, Tempo, Takt und Dauer,
+- **🎸 Gitarre** / **🎹 Klavier** (Gitarren- bzw. Klavierheft) – für die Begleitung: Übersicht mit Tonart, Kapo, Tempo, Takt und Dauer,
   dann ein Lied pro Seite mit Akkorden über den Silben, Griffbildern aller Akkorde,
   Anschlagmuster und der Zeilenlänge in Takten (lange Lieder automatisch zweispaltig).
 
 Das Klavierheft zeigt Tasten-Bilder statt Griffbildern und klingende Akkorde (Kapo herausgerechnet),
 bei Liedern mit Melodie zusätzlich eine Notenzeile über jeder Textzeile.
 
-Im **Liederbuch** gibt es dasselbe für das gewählte Lied (**Textblatt** / **Gitarrenblatt** /
+Im **Liederbuch** gibt es im Menü **⋯** dasselbe für das gewählte Lied (**Textblatt** / **Gitarrenblatt** /
 **Klavierblatt**); Gitarren- und Klavierblatt nehmen die aktuelle Transposition mit.
 
 Es öffnet sich der Druckdialog des Browsers: als Ziel **„Als PDF speichern“** wählen
@@ -321,18 +337,45 @@ Nach Änderungen an `lieder/*.cho` die eingebaute Liste neu erzeugen: `python3 t
 
 Die GEMA-Lizenz einer Veranstaltung erlaubt das **Aufführen**, aber nicht das Veröffentlichen der Liedtexte.
 Geschützte Texte deshalb nur lokal im Ordner `lieder-privat/` ablegen – er ist per `.gitignore` vom Repo
-ausgeschlossen – und in der App über **Dateien laden** ins Liederbuch holen. Nach einer Änderung an der Datei einfach erneut laden: ein Lied mit gleichem Titel wird (nach Rückfrage)
-ersetzt, Programme mit diesem Lied bleiben erhalten. Für die Projektion der Texte
+ausgeschlossen. Ist der SingSchmiede-Ordner als **Datenordner** verbunden ([Kapitel 12](#12-daten-und-sicherung)),
+übernimmt SingSchmiede die Lieder daraus **automatisch** – neue Dateien beim Start oder sobald das Steuerpult wieder
+in den Vordergrund kommt, geänderte Dateien ebenso. Umgekehrt schreibt der Editor Änderungen an diesen Liedern
+direkt in die Datei zurück. Ohne Datenordner: über **Dateien laden** holen; ein Lied mit gleichem Titel wird
+(nach Rückfrage) ersetzt, Programme mit diesem Lied bleiben erhalten. Für die Projektion der Texte
 auf eine Leinwand beim Verlag bzw. über die üblichen Liedtext-Lizenzen klären, was nötig ist.
 
 ## 12. Daten und Sicherung
 
-Liederbuch, Veranstaltungen und Pausenbild-Einstellungen werden im Browser gespeichert
-(pro Browser und Rechner). Unter **Liederbuch → 💾 Sicherung speichern** entsteht eine `.json`-Datei mit allem;
-**📂 Sicherung laden** liest sie wieder ein und führt sie mit dem Bestand zusammen. So kommen Lieder und Programme
-auf einen anderen Laptop – und gehen nicht verloren, wenn der Browser-Speicher gelöscht wird.
+### Datenordner (empfohlen)
 
-> **Tipp:** Vor jeder Veranstaltung eine Sicherung speichern und auf einen USB-Stick legen.
+Beim ersten Start fragt SingSchmiede nach einem **Datenordner**. Wähle den **SingSchmiede-Ordner selbst** – also den
+Ordner mit `index.html`, z. B. auf dem USB-Stick. Ab dann speichert SingSchmiede alles automatisch dort:
+
+| Ordner / Datei | Inhalt |
+|---|---|
+| `daten/singschmiede.json` | Liederbuch, Veranstaltungen, Pausenbild und Einstellungen |
+| `daten/sicherungen/` | jeden Tag eine Sicherung des vorigen Standes (die letzten 14 bleiben) |
+| `lieder-privat/` | eigene Lieder als `.cho` – werden automatisch übernommen und beim Bearbeiten zurückgeschrieben |
+
+So wandern Lieder und Programme mit dem Stick von Rechner zu Rechner. Der Knopf oben rechts zeigt den Stand:
+
+- **✓ Gespeichert 19:42** – alles liegt im Datenordner. Ein Klick wählt einen anderen Ordner.
+- **💾 Datenordner verbinden** – der Browser fragt nach jedem Neustart einmal nach, ob SingSchmiede den Ordner
+  verwenden darf: klicken und erlauben. Mit *„Bei jedem Besuch zulassen“* entfällt das künftig.
+- **💾 Datenordner wählen** – auf diesem Rechner ist noch kein Ordner gewählt.
+- **⚠ Nicht gespeichert** – Speichern ist fehlgeschlagen (z. B. Stick abgezogen). Klicken versucht es erneut.
+
+Auf einem anderen Rechner übernimmt SingSchmiede den Stand vom Stick. Wurde auf beiden Seiten etwas geändert,
+fragt es, welcher Stand gelten soll; der andere landet in `daten/sicherungen/`.
+
+Der Datenordner braucht Chrome oder Edge. Bis er verbunden ist, speichert SingSchmiede im Browser und schreibt die
+Änderungen nach dem Verbinden in den Ordner. Der Ordner `daten/` ist per `.gitignore` vom Repo ausgeschlossen.
+
+### Sicherung als Datei
+
+Im Liederbuch unter **⋯ → 💾 Sicherung speichern** entsteht eine `.json`-Datei mit allem;
+**📂 Sicherung laden** liest sie wieder ein und führt sie mit dem Bestand zusammen – z. B. für Firefox oder als
+zusätzliche Kopie.
 
 ## 13. Tastenkürzel
 
@@ -352,6 +395,7 @@ auf einen anderen Laptop – und gehen nicht verloren, wenn der Browser-Speicher
 | I | Begleitung (nur Akkorde) an/aus |
 | M | Musik mit Melodie an/aus |
 | N / P | nächstes / voriges Lied im Programm |
+| F1 / ? | Tasten und Hilfe |
 
 Sprünge während des Spielens laufen sofort im Takt weiter – praktisch, wenn die Band umdisponiert.
 
@@ -383,7 +427,15 @@ Web-MIDI gibt es nur in Chrome, Chromium und Edge. Gerät vor dem Klick auf **MI
 und den Zugriff erlauben.
 
 **Die Lieder sind auf einem anderen Laptop nicht da.**
-Daten liegen im Browser des jeweiligen Rechners. Mit **💾 Sicherung speichern** / **📂 Sicherung laden** umziehen.
+Oben rechts auf **💾 Datenordner wählen** klicken und den SingSchmiede-Ordner auf dem Stick wählen – dann übernimmt
+SingSchmiede den Stand vom Stick (siehe [Kapitel 12](#12-daten-und-sicherung)).
+
+**Oben rechts steht nach jedem Start „Datenordner verbinden“.**
+Der Browser fragt aus Sicherheitsgründen nach jedem Neustart nach. Klicken und *„Bei jedem Besuch zulassen“* wählen.
+
+**Ich habe versehentlich etwas gelöscht.**
+Direkt danach unten auf **Rückgängig** klicken (10 Sekunden lang). Später: In `daten/sicherungen/` liegt für jeden
+Tag der vorige Stand – über **⋯ → 📂 Sicherung laden** einlesen.
 
 **Das Steuerpult meldet „Melodie dauert … Schläge, die Zeile …“.**
 Die Notenwerte einer `>`-Zeile ergeben nicht die Länge der Textzeile. Zeilenlänge (`@N`, Akkord-Längen)

@@ -28,11 +28,12 @@
     for (const ev of EVENTS) ev.items = ev.items.filter(id => libGet(id));
   }
   cleanEvents();
-  const saveLib = () => LS.set('lib', LIB);
-  const saveEvents = () => LS.set('events', EVENTS);
+  // Jede Änderung: im Browser speichern und (falls verbunden) gleich auch im Datenordner
+  const saveLib = () => { const ok = LS.set('lib', LIB); dataChanged(); return ok; };
+  const saveEvents = () => { const ok = LS.set('events', EVENTS); dataChanged(); return ok; };
   const PAUSE_DEFAULT = { theme: 'advent', candles: 'auto', message: 'Gleich geht\'s weiter …', showProgram: true, logo: null };
   const pauseCfg = Object.assign({}, PAUSE_DEFAULT, LS.get('pause', {}));
-  const savePause = () => LS.set('pause', pauseCfg);
+  const savePause = () => { const ok = LS.set('pause', pauseCfg); dataChanged(); return ok; };
 
   const lastCur = LS.get('cur', {});
   const S = {
@@ -44,7 +45,232 @@
     opts: Object.assign({ countIn: true, click: false }, LS.get('opts', {}), { loop: false, blackout: false, pauseScreen: false, backing: false, music: false })
   };
   const curEvent = () => EVENTS.find(e => e.id === S.eventId) || EVENTS[0];
-  const saveOpts = () => LS.set('opts', { countIn: S.opts.countIn, click: S.opts.click });
+  const seen = {};   // letzte Rückmeldung je Anzeige (sing/guitar/piano) – für die Anzeige „verbunden“
+  const saveOpts = () => { LS.set('opts', { countIn: S.opts.countIn, click: S.opts.click }); dataChanged(); };
+
+  /* ---------- Datenordner (z. B. SingSchmiede-Ordner auf dem USB-Stick) ----------
+     Liederbuch, Veranstaltungen und Einstellungen liegen in daten/singschmiede.json, Lieder aus
+     lieder-privat/ werden automatisch übernommen und beim Bearbeiten dorthin zurückgeschrieben.
+     Der Browser-Speicher bleibt als Zwischenspeicher, falls der Ordner gerade nicht verbunden ist. */
+  const FD = BT.createFolder();
+  const DATA_FILE = 'daten/singschmiede.json', BACKUP_DIR = 'daten/sicherungen', PRIV_DIR = 'lieder-privat';
+  const SONG_EXT = /\.(cho|chopro|chordpro|crd|pro|txt)$/i;
+  let fdState = 'none', fdTimer = null, fdBusy = false, fdErr = '', fdSavedAt = null, backupDay = '';
+  const two = n => String(n).padStart(2, '0');
+  const localDay = (d = new Date()) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+  const hhmm = (d = new Date()) => `${two(d.getHours())}:${two(d.getMinutes())}`;
+
+  function snapshot() {
+    return {
+      app: 'SingSchmiede', version: 1, saved: new Date().toISOString(), lib: LIB, events: EVENTS, pause: pauseCfg,
+      settings: { opts: { countIn: S.opts.countIn, click: S.opts.click }, backing: { style: bkCfg.style, sound: bkCfg.sound, volume: bkCfg.volume } }
+    };
+  }
+  function dataChanged() {
+    LS.set('dirty', true);
+    if (fdState === 'ready') { clearTimeout(fdTimer); fdTimer = setTimeout(fdSave, 800); }
+    setStat();
+  }
+  async function fdSave() {
+    if (fdState !== 'ready') return;
+    if (fdBusy) { clearTimeout(fdTimer); fdTimer = setTimeout(fdSave, 400); return; }
+    fdBusy = true;
+    setStat();
+    try {
+      await dailyBackup();
+      const d = snapshot();
+      await FD.write(DATA_FILE, JSON.stringify(d, null, 1));
+      LS.set('fileStamp', d.saved);
+      LS.set('dirty', false);
+      fdErr = '';
+      fdSavedAt = new Date();
+    } catch (e) { fdErr = (e && e.message) || String(e); }
+    fdBusy = false;
+    setStat();
+  }
+  // Einmal am Tag den bisherigen Stand nach daten/sicherungen/ kopieren; die letzten 14 bleiben
+  async function dailyBackup() {
+    const day = localDay();
+    if (backupDay === day) return;
+    const p = `${BACKUP_DIR}/singschmiede-${day}.json`;
+    if (!(await FD.read(p))) {
+      const cur = await FD.read(DATA_FILE);
+      if (cur) await FD.write(p, BT.decodeText(cur.buf));
+    }
+    const all = (await FD.list(BACKUP_DIR)).filter(f => /^singschmiede-\d{4}-\d\d-\d\d.*\.json$/.test(f.name));
+    for (const f of all.slice(0, Math.max(0, all.length - 14))) await FD.remove(f.path);
+    backupDay = day;
+  }
+  const backupWrite = (tag, data) =>
+    FD.write(`${BACKUP_DIR}/singschmiede-${localDay()}-${tag}-${hhmm().replace(':', '')}.json`, JSON.stringify(data, null, 1));
+
+  // Stand aus der Datei übernehmen (ersetzt den Stand im Browser)
+  function adopt(d) {
+    const lib = d.lib.filter(x => x && x.id && typeof x.src === 'string');
+    LIB = lib.length ? lib : [{ id: uid(), src: BT.EXAMPLE_SONG }];
+    EVENTS = (d.events || []).filter(ev => ev && ev.id && Array.isArray(ev.items)).map(ev => ({
+      id: ev.id, name: String(ev.name || ''), date: String(ev.date || ''), items: ev.items.filter(id => typeof id === 'string')
+    }));
+    if (!EVENTS.length) EVENTS = [{ id: uid(), name: 'Meine Veranstaltung', date: '', items: [] }];
+    cleanEvents();
+    if (d.pause && typeof d.pause === 'object') Object.assign(pauseCfg, PAUSE_DEFAULT, d.pause);
+    const st = d.settings || {};
+    if (st.opts) { S.opts.countIn = st.opts.countIn !== false; S.opts.click = !!st.opts.click; }
+    if (st.backing) {
+      Object.assign(bkCfg, st.backing);
+      bk.setSound(bkCfg.sound); bk.setVolume(bkCfg.volume / 100);
+      $('#bkStyle').value = bkCfg.style; $('#bkSound').value = bkCfg.sound; $('#bkVol').value = bkCfg.volume;
+    }
+    LS.set('lib', LIB); LS.set('events', EVENTS); LS.set('pause', pauseCfg);
+    LS.set('opts', { countIn: S.opts.countIn, click: S.opts.click }); LS.set('backing', bkCfg);
+    if (!EVENTS.some(e => e.id === S.eventId)) { S.eventId = EVENTS[0].id; LS.set('eventId', S.eventId); }
+    const items = curEvent().items;
+    if (libGet(S.songId)) loadSong(S.songId, false, items.indexOf(S.songId));
+    else loadSong(items[0] || LIB[0].id, false, items.length ? 0 : -1);
+  }
+
+  async function fdSync() {
+    fdBusy = true;
+    setStat();
+    try {
+      const f = await FD.read(DATA_FILE);
+      let d = null;
+      if (f) { try { d = JSON.parse(BT.decodeText(f.buf)); } catch (e) { d = null; } }
+      const valid = !!d && d.app === 'SingSchmiede' && Array.isArray(d.lib);
+      if (f && !valid) await backupWrite('defekt', { raw: BT.decodeText(f.buf) });
+      if (valid && d.saved !== LS.get('fileStamp', null)) {
+        let take = true;
+        const dirty = LS.get('dirty', false);
+        if (dirty) {
+          take = confirm(`Im Datenordner liegt ein anderer Stand (gespeichert ${new Date(d.saved).toLocaleString('de-DE')}), ` +
+            'und auch hier im Browser gibt es Änderungen, die noch nicht dort gespeichert sind.\n\n' +
+            'OK = Stand aus dem Datenordner übernehmen\nAbbrechen = Stand aus diesem Browser in den Datenordner schreiben\n\n' +
+            'Der andere Stand wird in daten/sicherungen/ aufgehoben.');
+        }
+        const here = snapshot();
+        // Nur bei echtem Konflikt aufheben – ohne Änderungen entspricht der Browser-Stand einem früheren Stand der Datei
+        if (dirty && JSON.stringify({ l: here.lib, e: here.events }) !== JSON.stringify({ l: d.lib, e: d.events }))
+          await backupWrite(take ? 'browser' : 'ordner', take ? here : d);
+        if (take) { adopt(d); LS.set('fileStamp', d.saved); LS.set('dirty', false); }
+      }
+      fdBusy = false;
+      await syncPrivate();
+      if (!valid || LS.get('dirty', false)) await fdSave();
+      else fdSavedAt = fdSavedAt || new Date(d.saved);
+    } catch (e) { fdErr = (e && e.message) || String(e); }
+    fdBusy = false;
+    setStat();
+  }
+
+  // Lieder aus lieder-privat/ übernehmen: neue Dateien hinzufügen, geänderte Dateien aktualisieren
+  function prepText(name, buf) {
+    let txt = BT.convertChordsOverLyrics(BT.decodeText(buf));
+    if (!/\{\s*(title|t)\s*:/i.test(txt)) txt = `{title: ${name.replace(/\.[^.]+$/, '')}}\n` + txt;
+    return txt;
+  }
+  const titleKey = src => BT.songTitle(src).trim().toLowerCase();
+  async function syncPrivate() {
+    if (fdState !== 'ready') return;
+    const files = (await FD.list(PRIV_DIR)).filter(f => SONG_EXT.test(f.name));
+    let n = 0, cur = false;
+    for (const f of files) {
+      let x = LIB.find(o => o.file === f.path);
+      if (x && x.fileMod === f.lastModified) continue;
+      const txt = prepText(f.name, await f.file.arrayBuffer());
+      if (!x) x = LIB.find(o => !o.file && titleKey(o.src) === titleKey(txt));
+      if (!x) { x = { id: uid(), src: txt }; LIB.push(x); }
+      else x.src = txt;
+      x.file = f.path;
+      x.fileMod = f.lastModified;
+      n++;
+      if (x.id === S.songId) cur = true;
+    }
+    if (!n) return;
+    saveLib();
+    renderLibrary();
+    renderProgram();
+    if (cur) { loadSong(S.songId, true); if (document.activeElement !== $('#editor')) $('#editor').value = libGet(S.songId).src; }
+  }
+  // Bearbeitete Lieder aus lieder-privat/ dorthin zurückschreiben
+  async function writeSongFile(x) {
+    if (!x.file || fdState !== 'ready') return;
+    try { x.fileMod = await FD.write(x.file, x.src); LS.set('lib', LIB); } catch (e) { fdErr = (e && e.message) || String(e); setStat(); }
+  }
+  let lastFocusSync = 0;
+  window.addEventListener('focus', () => {
+    if (fdState !== 'ready' || Date.now() - lastFocusSync < 2000) return;
+    lastFocusSync = Date.now();
+    syncPrivate().catch(() => {});
+  });
+
+  function setStat() {
+    const el = $('#dataStat');
+    if (!el) return;
+    let cls = 'ok', txt, tip;
+    if (!FD.supported) {
+      cls = 'warn'; txt = '⚠ Nur im Browser';
+      tip = 'Dieser Browser kann nicht in einen Ordner speichern. Chrome oder Edge verwenden – oder regelmäßig „Sicherung speichern“.';
+    } else if (fdState === 'none') {
+      cls = 'warn'; txt = '💾 Datenordner wählen';
+      tip = 'Die Daten liegen bisher nur im Browser dieses Rechners. Klicken und den SingSchmiede-Ordner wählen (z. B. auf dem USB-Stick).';
+    } else if (fdState === 'prompt') {
+      cls = 'warn'; txt = '💾 Datenordner verbinden';
+      tip = `Ordner „${FD.name}“ – klicken, um ihn wieder zu verbinden (der Browser fragt einmal nach).`;
+    } else if (fdErr) {
+      cls = 'err'; txt = '⚠ Nicht gespeichert';
+      tip = `Speichern im Ordner „${FD.name}“ ist fehlgeschlagen: ${fdErr}\nKlicken für einen neuen Versuch.`;
+    } else if (fdBusy || LS.get('dirty', false)) {
+      txt = '💾 speichert …'; tip = `Ordner „${FD.name}“`;
+    } else {
+      txt = '✓ Gespeichert' + (fdSavedAt ? ' ' + hhmm(fdSavedAt) : '');
+      tip = `Alles wird automatisch im Ordner „${FD.name}/daten“ gespeichert; Lieder aus „${PRIV_DIR}“ werden übernommen.\nKlicken, um einen anderen Ordner zu wählen.`;
+    }
+    el.className = 'stat ' + cls;
+    el.textContent = txt;
+    el.title = tip;
+  }
+  async function fdChoose() {
+    try { await FD.choose(); } catch (e) {
+      if (!e || e.name !== 'AbortError') alert('Der Ordner konnte nicht geöffnet werden: ' + ((e && e.message) || e));
+      return;
+    }
+    if (!(await FD.has('index.html')) && !(await FD.has('daten')) &&
+      !confirm(`Im Ordner „${FD.name}“ liegt keine SingSchmiede.\nTrotzdem als Datenordner verwenden?\n\n(Gedacht ist der SingSchmiede-Ordner selbst – darin entstehen „daten“ und „lieder-privat“.)`)) {
+      await FD.forget(); fdState = 'none'; setStat(); return;
+    }
+    fdState = 'ready';
+    fdErr = '';
+    await fdSync();
+  }
+  async function fdReconnect() {
+    if (await FD.reconnect()) { fdState = 'ready'; fdErr = ''; await fdSync(); } else setStat();
+  }
+  $('#dataStat').onclick = () => {
+    if (!FD.supported) return alert($('#dataStat').title);
+    if (fdState === 'none') return fdChoose();
+    if (fdState === 'prompt') return fdReconnect();
+    if (fdErr) { fdErr = ''; return fdSync(); }
+    if (confirm(`Datenordner: „${FD.name}“.\n\nEinen anderen Ordner wählen?`)) fdChoose();
+  };
+  // Beim Start: gemerkten Ordner wieder verbinden – oder einmal fragen
+  function startFolder() {
+    setStat();
+    if (!FD.supported) return;
+    FD.restore().then(s => {
+      fdState = s;
+      setStat();
+      if (s === 'ready') return fdSync();
+      const dlg = $('#dlgFolder');
+      if (s === 'prompt') {
+        $('#dlgFolderText').textContent = `Der Datenordner „${FD.name}“ ist noch nicht verbunden. Der Browser fragt einmal nach, ob SingSchmiede ihn verwenden darf.`;
+        $('#dlgFolderOk').textContent = 'Verbinden';
+      } else if (LS.get('folderAsked', false)) return;
+      LS.set('folderAsked', true);
+      dlg.showModal();
+    }).catch(() => {});
+  }
+  $('#dlgFolderOk').onclick = () => { $('#dlgFolder').close(); fdState === 'prompt' ? fdReconnect() : fdChoose(); };
+  $('#dlgFolderLater').onclick = () => $('#dlgFolder').close();
 
   /* ---------- Verteilung an Anzeigen ---------- */
   const targets = new Set();
@@ -102,6 +328,7 @@
     const m = e.data || {};
     if (m.type === 'hello' || m.type === 'ping') {
       if (!e.source) return;
+      if (m.mode && !m.preview) { seen[m.mode] = Date.now(); updateScreenPills(); }
       const known = targets.has(e.source);
       targets.add(e.source);
       if (!known || m.type === 'hello') {
@@ -412,7 +639,6 @@
       `<option value="${e.id}">${esc(e.name || 'Ohne Namen')}${e.date ? ' · ' + fmtDate(e.date) : ''}</option>`).join('');
     $('#evSel').value = S.eventId;
     const ev = curEvent();
-    if (document.activeElement !== $('#evName')) $('#evName').value = ev.name || '';
     if (document.activeElement !== $('#evDate')) $('#evDate').value = ev.date || '';
   }
   function renderProgram() {
@@ -426,6 +652,7 @@
         `<span class="t">${esc(BT.songTitle(x.src))}</span>` +
         `<button class="x" data-rm="${i}" title="Aus dem Programm entfernen">✕</button></li>`;
     }).join('') || '<li class="empty">Noch keine Lieder – im Liederbuch mit + hinzufügen.</li>';
+    updateSongNav();
     $('#progInfo').textContent = ev.items.length ? `${ev.items.length} Lieder · ca. ${Math.max(1, Math.round(total / 60))} Minuten Musik` : '';
     renderPauseCfg();
   }
@@ -435,17 +662,24 @@
     const ev = curEvent();
     const rm = e.target.closest('[data-rm]');
     if (rm) {
-      const i = +rm.dataset.rm;
+      const i = +rm.dataset.rm, id = ev.items[i], wasCur = S.plPos === i;
       ev.items.splice(i, 1);
-      if (S.plPos === i) S.plPos = -1; else if (S.plPos > i) S.plPos--;
-      return programChanged();
+      if (wasCur) S.plPos = -1; else if (S.plPos > i) S.plPos--;
+      programChanged();
+      return toast(`„${BT.songTitle(libGet(id).src)}“ aus dem Programm entfernt.`, () => {
+        if (!EVENTS.includes(ev) || !libGet(id)) return;
+        ev.items.splice(Math.min(i, ev.items.length), 0, id);
+        if (ev === curEvent()) { if (wasCur) S.plPos = i; else if (S.plPos >= i) S.plPos++; }
+        programChanged();
+      });
     }
     const li = e.target.closest('li[data-i]');
-    if (li) loadSong(ev.items[+li.dataset.i], false, +li.dataset.i);
+    if (li && +li.dataset.i !== S.plPos && okToSwitch(ev.items[+li.dataset.i])) loadSong(ev.items[+li.dataset.i], false, +li.dataset.i);
   });
   let dragFrom = null;
   const progLis = () => document.querySelectorAll('#progList li');
   $('#progList').addEventListener('dragstart', e => {
+    if (document.body.classList.contains('live')) { e.preventDefault(); return; }
     const li = e.target.closest('li[data-i]');
     if (!li) return;
     dragFrom = +li.dataset.i;
@@ -484,26 +718,38 @@
     programChanged();
   }
   $('#evSel').onchange = e => switchEvent(e.target.value);
-  $('#evName').addEventListener('input', e => { curEvent().name = e.target.value; saveEvents(); renderEvents(); sendEvent(); });
+  function renameEvent(def) {
+    const ev = curEvent();
+    const n = prompt('Name der Veranstaltung:', def != null ? def : ev.name || '');
+    if (n == null) return;
+    ev.name = n.trim() || ev.name;
+    saveEvents(); renderEvents(); sendEvent();
+  }
+  $('#evRename').onclick = () => renameEvent();
   $('#evDate').addEventListener('change', e => { curEvent().date = e.target.value; saveEvents(); renderEvents(); renderPauseCfg(); sendEvent(); });
   $('#evNew').onclick = () => {
     const ev = { id: uid(), name: 'Neue Veranstaltung', date: '', items: [] };
     EVENTS.push(ev);
     switchEvent(ev.id);
-    $('#evName').select();
+    renameEvent('');
   };
   $('#evCopy').onclick = () => {
     const src = curEvent();
     const ev = { id: uid(), name: (src.name || 'Veranstaltung') + ' (Kopie)', date: '', items: [...src.items] };
     EVENTS.push(ev);
     switchEvent(ev.id);
-    $('#evName').select();
+    renameEvent();
   };
   $('#evDel').onclick = () => {
     if (EVENTS.length < 2) { alert('Die letzte Veranstaltung kann nicht gelöscht werden.'); return; }
-    if (!confirm(`Veranstaltung „${curEvent().name || 'Ohne Namen'}“ löschen?\nDie Lieder bleiben im Liederbuch.`)) return;
-    EVENTS = EVENTS.filter(e => e.id !== S.eventId);
+    const ev = curEvent(), at = EVENTS.indexOf(ev);
+    EVENTS = EVENTS.filter(e => e !== ev);
     switchEvent(EVENTS[0].id);
+    toast(`Veranstaltung „${ev.name || 'Ohne Namen'}“ gelöscht. Die Lieder bleiben im Liederbuch.`, () => {
+      EVENTS.splice(Math.min(at, EVENTS.length), 0, ev);
+      cleanEvents();
+      switchEvent(ev.id);
+    });
   };
 
   /* ---------- Liederbuch ---------- */
@@ -525,7 +771,7 @@
     const add = e.target.closest('[data-add]');
     if (add) { curEvent().items.push(add.dataset.add); return programChanged(); }
     const li = e.target.closest('li[data-id]');
-    if (li) loadSong(li.dataset.id);
+    if (li && li.dataset.id !== S.songId && okToSwitch(li.dataset.id)) loadSong(li.dataset.id);
   });
   $('#btnNew').onclick = () => {
     const x = { id: uid(), src: BT.TEMPLATE_SONG };
@@ -538,10 +784,18 @@
   $('#btnDel').onclick = () => {
     const x = libGet(S.songId);
     if (!x) return;
-    const used = EVENTS.filter(ev => ev.items.includes(x.id)).map(ev => ev.name || 'Ohne Namen');
-    if (!confirm(`„${BT.songTitle(x.src)}“ endgültig aus dem Liederbuch löschen?` +
-      (used.length ? `\n\nEs wird auch aus diesen Programmen entfernt:\n• ${used.join('\n• ')}` : ''))) return;
+    const libAt = LIB.indexOf(x);
+    const uses = EVENTS.map(ev => [ev, ev.items.map((id, i) => (id === x.id ? i : -1)).filter(i => i >= 0)]).filter(u => u[1].length);
     LIB = LIB.filter(o => o.id !== x.id);
+    if (x.file && fdState === 'ready') FD.remove(x.file).catch(() => {});
+    toast(`„${BT.songTitle(x.src)}“ gelöscht` + (uses.length ? ` – auch aus ${uses.length} Programm${uses.length > 1 ? 'en' : ''}` : '') +
+      (x.file ? ` und die Datei ${x.file}` : '') + '.', () => {
+      LIB.splice(Math.min(libAt, LIB.length), 0, x);
+      for (const [ev, idx] of uses) if (EVENTS.includes(ev)) for (const i of idx) ev.items.splice(Math.min(i, ev.items.length), 0, x.id);
+      saveLib(); saveEvents();
+      writeSongFile(x);
+      loadSong(x.id);
+    });
     if (!LIB.length) LIB.push({ id: uid(), src: BT.EXAMPLE_SONG });
     cleanEvents();
     saveLib();
@@ -580,9 +834,7 @@
     list.forEach((f, i) => {
       const r = new FileReader();
       r.onload = () => {
-        let txt = BT.convertChordsOverLyrics(BT.decodeText(r.result));
-        if (!/\{\s*(title|t)\s*:/i.test(txt)) txt = `{title: ${f.name.replace(/\.[^.]+$/, '')}}\n` + txt;
-        texts[i] = txt;
+        texts[i] = prepText(f.name, r.result);
         if (--left === 0) mergeFiles(texts.filter(Boolean));
       };
       r.readAsArrayBuffer(f);
@@ -590,7 +842,7 @@
   }
   // Gleicher Titel schon im Liederbuch → neue Fassung übernimmt den Eintrag (ID bleibt, Programme bleiben gültig)
   function mergeFiles(texts) {
-    const key = src => BT.songTitle(src).trim().toLowerCase();
+    const key = titleKey;
     const have = new Map(LIB.map(x => [key(x.src), x]));
     const dup = texts.filter(t => have.has(key(t)) && have.get(key(t)).src !== t);
     const replace = dup.length > 0 && confirm(`${dup.length === 1 ? 'Dieses Lied ist' : 'Diese Lieder sind'} schon im Liederbuch:\n\n` +
@@ -601,7 +853,7 @@
       const o = have.get(key(t));
       let x;
       if (o && o.src === t) x = o;
-      else if (o && replace) { o.src = t; x = o; }
+      else if (o && replace) { o.src = t; x = o; writeSongFile(o); }
       else { x = { id: uid(), src: t }; LIB.push(x); }
       if (!firstId) firstId = x.id;
     }
@@ -641,7 +893,7 @@
 
   /* ---------- Sicherung ---------- */
   $('#btnBackup').onclick = () => {
-    const data = { app: 'SingSchmiede', version: 1, saved: new Date().toISOString(), lib: LIB, events: EVENTS, pause: pauseCfg };
+    const data = snapshot();
     download(`SingSchmiede-Sicherung-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 1), 'application/json');
   };
   $('#backupIn').onchange = e => {
@@ -734,6 +986,7 @@
       if (!item) return;
       item.src = $('#editor').value;
       saveLib();
+      writeSongFile(item);
       loadSong(S.songId, true);
     }, 400);
   });
@@ -776,6 +1029,83 @@
   $('#optLoop').onchange = e => { if (e.target.checked !== S.opts.loop) A.loop(); };
   $('#optBlack').onchange = e => { if (e.target.checked !== S.opts.blackout) A.blackout(); };
 
+  /* ---------- Live-Schutz, Liedwechsel, Rückgängig ---------- */
+  // Läuft gerade ein Lied, wechselt ein versehentlicher Klick nicht sofort Beamer und Musik
+  function okToSwitch(id) {
+    if (!S.playing) return true;
+    const x = libGet(id);
+    return confirm(`„${S.song.title}“ läuft gerade.\n\nWirklich zu „${x ? BT.songTitle(x.src) : 'einem anderen Lied'}“ wechseln?`);
+  }
+  function updateSongNav() {
+    const it = curEvent().items, i = S.plPos;
+    const nx = i >= 0 && it[i + 1] ? libGet(it[i + 1]) : null;
+    $('#nextInfo').innerHTML = i < 0 ? '<span class="muted">Lied ist nicht im Programm</span>'
+      : nx ? `<span class="muted">Als Nächstes:</span> ${esc(BT.songTitle(nx.src))}`
+        : '<span class="muted">Letztes Lied im Programm</span>';
+    $('#btnPrevSong').disabled = !(i > 0);
+    $('#btnNextSong').disabled = !nx;
+  }
+  let toastTimer = null, toastUndo = null;
+  function toast(msg, undo) {
+    const el = $('#toast');
+    $('#toastMsg').textContent = msg;
+    $('#toastUndo').hidden = !undo;
+    toastUndo = undo || null;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.classList.remove('on'); toastUndo = null; }, undo ? 10000 : 4000);
+  }
+  $('#toastUndo').onclick = () => {
+    const f = toastUndo;
+    toastUndo = null;
+    $('#toast').classList.remove('on');
+    if (f) f();
+  };
+
+  // Vorbereiten ↔ Live: im Live-Betrieb ist alles ausgeblendet, was das laufende Programm verändern kann
+  function setUiMode(m) {
+    const live = m === 'live';
+    document.body.classList.toggle('live', live);
+    $('#modePrep').classList.toggle('on', !live);
+    $('#modeLive').classList.toggle('on', live);
+    LS.set('ui', live ? 'live' : 'prep');
+    if (live && document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (live) showTab('prog');
+  }
+  $('#modePrep').onclick = () => setUiMode('prep');
+  $('#modeLive').onclick = () => setUiMode('live');
+
+  // Anzeigen in der Kopfzeile: grün = Fenster offen und verbunden, Klick öffnet es
+  const SCR_NAMES = { sing: 'Beamer', guitar: 'Gitarre', piano: 'Klavier' };
+  function updateScreenPills() {
+    document.querySelectorAll('#scrPills [data-scr]').forEach(b => {
+      const m = b.dataset.scr, on = Date.now() - (seen[m] || 0) < 5000;
+      b.classList.toggle('on', on);
+      b.title = on ? `${SCR_NAMES[m]}-Anzeige ist offen und verbunden` : `${SCR_NAMES[m]}-Anzeige ist nicht offen – klicken zum Öffnen`;
+    });
+  }
+  setInterval(updateScreenPills, 1000);
+  $('#scrPills').addEventListener('click', e => {
+    const b = e.target.closest('[data-scr]');
+    if (b && !b.classList.contains('on')) openView(b.dataset.scr);
+  });
+
+  // „Mehr“-Menüs schließen, sobald etwas darin gewählt wurde oder woanders geklickt wird
+  document.addEventListener('click', e => {
+    document.querySelectorAll('details.menu[open]').forEach(d => {
+      if (!d.contains(e.target) || e.target.closest('.menu-pop button, .menu-pop label')) d.open = false;
+    });
+  });
+  const showHelp = () => { if (!$('#dlgHelp').open) $('#dlgHelp').showModal(); };
+  $('#btnHelp').onclick = showHelp;
+  // Menü über der linken Spalte öffnen (die Spalte scrollt und würde es sonst abschneiden)
+  document.querySelectorAll('details.menu').forEach(d => d.addEventListener('toggle', () => {
+    if (!d.open) return;
+    const r = d.querySelector('summary').getBoundingClientRect(), pop = d.querySelector('.menu-pop');
+    pop.style.left = Math.min(r.left, innerWidth - pop.offsetWidth - 8) + 'px';
+    pop.style.top = Math.max(8, r.top - pop.offsetHeight - 4) + 'px';
+  }));
+
   /* ---------- Tastatur ---------- */
   const KEYMAP = {
     ' ': 'playPause', ArrowRight: 'nextLine', PageDown: 'nextLine', ArrowLeft: 'prevLine', PageUp: 'prevLine',
@@ -786,6 +1116,7 @@
   function handleKey(k) {
     if (k.ctrl || k.alt || k.meta) return false;
     const key = k.key.length === 1 ? k.key.toLowerCase() : k.key;
+    if (key === 'F1' || key === '?') { showHelp(); return true; }
     if (/^[1-9]$/.test(key)) { doAction('section' + (+key - 1)); return true; }
     if (KEYMAP[key]) { doAction(KEYMAP[key]); return true; }
     return false;
@@ -793,6 +1124,7 @@
   document.addEventListener('keydown', e => {
     const t = e.target, tag = t.tagName;
     if (tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && t.type !== 'checkbox')) return;
+    if (document.querySelector('dialog[open]')) return;
     if (handleKey({ key: e.key, ctrl: e.ctrlKey, alt: e.altKey, meta: e.metaKey })) e.preventDefault();
   });
   $('#keyTable').innerHTML = [
@@ -800,7 +1132,7 @@
     ['↓ / ↑', 'Abschnitt vor / zurück'], ['1 – 9', 'Abschnitt direkt'], ['R', 'Zeile neu'], ['Pos1', 'Zum Anfang'],
     ['+ / −', 'Tempo'], ['T', 'Tap-Tempo'], ['L', 'Abschnitt wiederholen'], ['B', 'Beamer schwarz'],
     ['W', 'Pausenbild'], ['E / K', 'Einzählen / Klick beim Einzählen'], ['I', 'Begleitung an/aus'], ['M', 'Musik an/aus'],
-    ['N / P', 'Nächstes / voriges Lied']
+    ['N / P', 'Nächstes / voriges Lied'], ['F1 / ?', 'Diese Hilfe']
   ].map(([k, v]) => `<tr><td><kbd>${k}</kbd></td><td>${v}</td></tr>`).join('');
 
   /* ---------- Bildschirme ---------- */
@@ -916,5 +1248,7 @@
     f.addEventListener('load', () => targets.add(f.contentWindow));
   });
   window.BT_STATE = S; // zur Fehlersuche in der Konsole
+  setUiMode(LS.get('ui', 'prep'));
   loadSong(lastCur.songId, false, S.plPos);
+  startFolder();
 })();

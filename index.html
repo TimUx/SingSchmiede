@@ -9,8 +9,14 @@
 <body>
 <header class="top">
   <div class="brand">🎤 SingSchmiede</div>
+  <div class="modesw" title="Vorbereiten: Lieder und Programm bearbeiten · Live: nur das Nötigste, nichts lässt sich versehentlich ändern">
+    <button id="modePrep" class="on">✎ Vorbereiten</button><button id="modeLive">● Live</button>
+  </div>
   <div class="songinfo"><b id="songTitle"></b> <span id="songMeta" class="muted"></span></div>
   <div class="pos" id="posText"></div>
+  <div class="scrpills" id="scrPills"><button data-scr="sing">Beamer</button><button data-scr="guitar">Gitarre</button><button data-scr="piano">Klavier</button></div>
+  <button id="dataStat" class="stat warn">💾 …</button>
+  <button id="btnHelp" class="help" title="Tasten und Hilfe (F1)">?</button>
 </header>
 
 <main class="grid">
@@ -24,47 +30,53 @@
       <div class="tab" id="tabProg">
         <div class="row">
           <select id="evSel" title="Veranstaltung wählen"></select>
-          <button id="evNew" title="Neue Veranstaltung">+</button>
-          <button id="evCopy" title="Veranstaltung kopieren">⧉</button>
-          <button id="evDel" class="danger" title="Veranstaltung löschen">🗑</button>
+          <span class="prep-only evbtns">
+            <button id="evRename" title="Veranstaltung umbenennen">✎</button>
+            <button id="evNew" title="Neue Veranstaltung">+</button>
+            <button id="evCopy" title="Veranstaltung kopieren">⧉</button>
+            <button id="evDel" class="danger" title="Veranstaltung löschen">🗑</button>
+          </span>
         </div>
-        <div class="row">
-          <input id="evName" type="text" placeholder="Name, z. B. Adventssingen 2026">
-          <input id="evDate" type="date" title="Datum (für die Adventskerzen)">
+        <div class="row prep-only">
+          <span class="lbl">Datum</span>
+          <input id="evDate" type="date" title="Datum der Veranstaltung (für die Adventskerzen)">
         </div>
         <ol id="progList" class="setlist prog"></ol>
         <div id="progInfo" class="muted small"></div>
-        <div class="row wrap">
-          <button id="pdfProgSing" title="Liedheft mit allen Liedern des Programms – nur Text, für alle, die singen">📄 Liedheft (PDF)</button>
-          <button id="pdfProgGuitar" title="Gitarrenheft: Übersicht, dann ein Lied pro Seite mit Akkorden, Griffbildern, Tempo und Anschlag">🎸 Gitarrenheft (PDF)</button>
-          <button id="pdfProgPiano" title="Klavierheft: wie das Gitarrenheft, aber mit Tasten-Bildern statt Griffbildern">🎹 Klavierheft (PDF)</button>
+        <div class="row prep-only pdfrow">
+          <span class="lbl" title="Heft mit allen Liedern des Programms als PDF">PDF</span>
+          <button id="pdfProgSing" title="Liedheft mit allen Liedern des Programms – nur Text, für alle, die singen">📄 Text</button>
+          <button id="pdfProgGuitar" title="Gitarrenheft: Übersicht, dann ein Lied pro Seite mit Akkorden, Griffbildern, Tempo und Anschlag">🎸 Gitarre</button>
+          <button id="pdfProgPiano" title="Klavierheft: wie das Gitarrenheft, aber mit Tasten-Bildern statt Griffbildern">🎹 Klavier</button>
         </div>
-        <p class="muted small">Lieder im <b>Liederbuch</b> mit <b>+</b> hinzufügen · Reihenfolge per Ziehen ändern.</p>
+        <p class="muted small prep-only">Lieder im <b>Liederbuch</b> mit <b>+</b> hinzufügen · Reihenfolge per Ziehen ändern.</p>
       </div>
 
       <div class="tab" id="tabLib" hidden>
         <input id="libSearch" type="search" placeholder="Lied suchen …">
         <ul id="libList" class="liblist"></ul>
-        <div class="row wrap">
-          <button id="btnNew">+ Neues Lied</button>
-          <label class="btn">Dateien laden<input type="file" id="fileIn" multiple accept=".cho,.chopro,.chordpro,.crd,.pro,.txt" hidden></label>
-          <button id="btnExport" title="Gewähltes Lied als .cho speichern">Export</button>
-          <button id="btnDel" class="danger" title="Lied aus dem Liederbuch löschen">Löschen</button>
+        <div class="row prep-only">
+          <button id="btnNew" title="Neues, leeres Lied anlegen">+ Neues Lied</button>
+          <label class="btn" title="Liedtexte (.cho, .txt …) ins Liederbuch laden – auch per Drag &amp; Drop">Dateien laden<input type="file" id="fileIn" multiple accept=".cho,.chopro,.chordpro,.crd,.pro,.txt" hidden></label>
+          <details class="menu">
+            <summary class="btn" title="Weitere Funktionen: PDF, Export, Löschen, Sicherung">⋯</summary>
+            <div class="menu-pop">
+              <div class="mh">Gewähltes Lied</div>
+              <button id="pdfSongSing" title="Als Textblatt (PDF)">📄 Textblatt (PDF)</button>
+              <button id="pdfSongGuitar" title="Mit Akkorden und Griffbildern (PDF), in der aktuellen Transposition">🎸 Gitarrenblatt (PDF)</button>
+              <button id="pdfSongPiano" title="Mit Tasten-Bildern (PDF), in der aktuellen Transposition">🎹 Klavierblatt (PDF)</button>
+              <button id="btnExport" title="Als .cho-Datei speichern">⤓ Als Datei exportieren</button>
+              <button id="btnDel" class="danger" title="Aus dem Liederbuch löschen (lässt sich kurz rückgängig machen)">🗑 Lied löschen</button>
+              <div class="mh">Liederbuch</div>
+              <button id="btnBundled" title="Gemeinfreie Weihnachtslieder, die mit SingSchmiede geliefert werden">🎄 Mitgelieferte Lieder hinzufügen</button>
+              <button id="btnBackup" title="Liederbuch, Veranstaltungen und Einstellungen als eine Datei sichern">💾 Sicherung speichern</button>
+              <label class="btn" title="Sicherung einlesen (wird zusammengeführt)">📂 Sicherung laden<input type="file" id="backupIn" accept=".json,application/json" hidden></label>
+            </div>
+          </details>
         </div>
-        <div class="row wrap">
-          <button id="pdfSongSing" title="Gewähltes Lied als Textblatt (PDF)">📄 Textblatt (PDF)</button>
-          <button id="pdfSongGuitar" title="Gewähltes Lied als Gitarrenblatt mit Akkorden und Griffbildern (PDF), in der aktuellen Transposition">🎸 Gitarrenblatt (PDF)</button>
-          <button id="pdfSongPiano" title="Gewähltes Lied als Klavierblatt mit Tasten-Bildern (PDF), in der aktuellen Transposition">🎹 Klavierblatt (PDF)</button>
-        </div>
-        <div class="row wrap">
-          <button id="btnBundled" title="Gemeinfreie Weihnachtslieder, die mit SingSchmiede geliefert werden, ins Liederbuch übernehmen">🎄 Mitgelieferte Lieder</button>
-          <button id="btnBackup" title="Liederbuch, Veranstaltungen und Einstellungen als Datei sichern">💾 Sicherung speichern</button>
-          <label class="btn" title="Sicherung einlesen (wird zusammengeführt)">📂 Sicherung laden<input type="file" id="backupIn" accept=".json,application/json" hidden></label>
-        </div>
-        <p class="muted small">Liedtexte auch per Drag &amp; Drop hierher ziehen.</p>
       </div>
     </section>
-    <section class="card grow">
+    <section class="card grow prep-only edcard">
       <h2>Lied bearbeiten <span class="muted small">(ChordPro, Änderungen live)</span></h2>
       <textarea id="editor" spellcheck="false"></textarea>
       <div class="row"><button id="btnConvert" title="Akkordzeilen über dem Text (Format von Akkord-Webseiten) in ChordPro umwandeln">Akkorde über Text → ChordPro</button></div>
@@ -103,6 +115,11 @@
         </span>
       </div>
       <div class="sections" id="sections"></div>
+      <div class="row songnav">
+        <button data-act="prevSong" id="btnPrevSong" title="Voriges Lied im Programm (P)">◀ Voriges Lied</button>
+        <div id="nextInfo" class="nextinfo"></div>
+        <button data-act="nextSong" id="btnNextSong" class="next" title="Nächstes Lied im Programm (N)">Nächstes Lied ▶</button>
+      </div>
     </div>
     <div class="previews">
       <div class="pv"><div class="pvhead">Beamer · Gesang</div><div class="pvbox"><iframe id="pvSing" src="view.html?mode=sing&amp;preview=1" title="Vorschau Gesang"></iframe></div></div>
@@ -114,6 +131,7 @@
     <section class="card">
       <h2>Pausenbildschirm</h2>
       <button data-act="pauseScreen" id="btnPause" class="wide">☕ Pausenbild zeigen <kbd>W</kbd></button>
+      <div class="prep-only">
       <div class="row"><span class="lbl w">Motiv</span>
         <select id="pzTheme">
           <option value="advent">Advent – Kranz &amp; Schnee</option>
@@ -135,45 +153,64 @@
         <button id="pzLogoDel">Entfernen</button>
         <img id="pzLogoPrev" class="logoprev" alt="">
       </div>
+      </div>
     </section>
     <section class="card">
       <h2>Begleitung und Musik</h2>
       <div class="pm-box" id="pmChords">
         <h3>🎹 Begleitung <span class="muted">– nur Akkorde</span> <kbd>I</kbd></h3>
-        <p class="muted small">Bass und Akkorde im Rhythmus des Anschlagmusters, wie eine Gitarre oder ein Klavier begleitet.
-          Die Melodie singen alle selbst – gut, wenn die Gitarre Pause macht.</p>
-        <div class="row"><span class="lbl w">Klang</span><select id="bkSound"><option value="piano">Klavier</option><option value="epiano">E-Piano</option><option value="organ">Orgel</option></select></div>
+        <p class="muted small prep-only">Bass und Akkorde im Anschlagmuster. Die Melodie singen alle selbst.</p>
+        <div class="row prep-only"><span class="lbl w">Klang</span><select id="bkSound"><option value="piano">Klavier</option><option value="epiano">E-Piano</option><option value="organ">Orgel</option></select></div>
       </div>
       <div class="pm-box" id="pmMusic">
         <h3>🎶 Musik <span class="muted">– das ganze Lied mit Melodie</span> <kbd>M</kbd></h3>
-        <p class="muted small">Spielt das Lied vollständig: Melodie, Begleitung und Bass – zum Mitsingen ohne Musiker oder als Musik im Hintergrund.</p>
-        <div class="row"><span class="lbl w">Besetzung</span><select id="bkStyle"><option value="festive">Festlich – Flöte, Glockenspiel, Streicher, Bass, Klavier</option><option value="melody">Klavier – Melodie, Akkorde und Bass</option></select></div>
+        <p class="muted small prep-only">Das ganze Lied mit Melodie – ohne Musiker oder als Hintergrundmusik.</p>
+        <div class="row prep-only"><span class="lbl w">Besetzung</span><select id="bkStyle"><option value="festive">Festlich – Flöte, Glockenspiel, Streicher, Bass, Klavier</option><option value="melody">Klavier – Melodie, Akkorde und Bass</option></select></div>
         <div class="row"><span class="lbl w"></span><small id="bkHint" class="muted"></small></div>
       </div>
       <div class="row"><span class="lbl w">Lautstärke</span><input type="range" id="bkVol" min="0" max="100" step="1"></div>
-      <div class="row"><span class="lbl w">Ausgabe</span><select id="bkOut"><option value="">Lautsprecher (eingebauter Klang)</option></select></div>
-      <div class="row"><span class="lbl w"></span><button id="btnMidi" title="Keyboard, Digitalpiano oder Synthesizer per USB/MIDI als Ausgabe verwenden">MIDI aktivieren</button></div>
-      <div id="midiDevs" class="muted small"></div>
-      <p class="muted small">Lautstärke und Ausgabe gelten für beides. Ein Keyboard oder Synthesizer erscheint unter „Ausgabe“, sobald MIDI aktiviert ist.</p>
+      <details class="more prep-only">
+        <summary>Ausgabe über Keyboard (MIDI)</summary>
+        <div class="row"><span class="lbl w">Ausgabe</span><select id="bkOut"><option value="">Lautsprecher (eingebauter Klang)</option></select></div>
+        <div class="row"><span class="lbl w"></span><button id="btnMidi" title="Keyboard, Digitalpiano oder Synthesizer per USB/MIDI als Ausgabe verwenden">MIDI aktivieren</button></div>
+        <div id="midiDevs" class="muted small"></div>
+        <p class="muted small">Ein Keyboard oder Synthesizer erscheint unter „Ausgabe“, sobald MIDI aktiviert ist.</p>
+      </details>
     </section>
-    <section class="card">
+    <section class="card prep-only">
       <h2>Bildschirme</h2>
       <button id="btnScreens">Bildschirme erkennen</button>
       <div class="row"><span class="lbl w">Gesang</span><select id="scrSing"></select><button id="openSing">Öffnen</button></div>
       <div class="row"><span class="lbl w">Gitarre</span><select id="scrGuitar"></select><button id="openGuitar">Öffnen</button></div>
       <div class="row"><span class="lbl w">Klavier</span><select id="scrPiano"></select><button id="openPiano">Öffnen</button></div>
-      <p class="muted small">Im geöffneten Fenster einmal klicken (oder <kbd>F</kbd>) → Vollbild.</p>
-    </section>
-    <section class="card">
-      <h2>Tastatur</h2>
-      <table class="keys" id="keyTable"></table>
+      <p class="muted small">Im geöffneten Fenster einmal klicken (oder <kbd>F</kbd>) → Vollbild. Oben in der Kopfzeile: grün = Anzeige offen.</p>
     </section>
   </aside>
 </main>
 
+<div id="toast" class="toast" role="status"><span id="toastMsg"></span><button id="toastUndo">Rückgängig</button></div>
+
+<dialog id="dlgFolder" class="dlg">
+  <h2>Wo sollen die Daten liegen?</h2>
+  <p id="dlgFolderText">Damit Liederbuch und Veranstaltungen mit auf den USB-Stick wandern, wähle bitte den
+    <b>SingSchmiede-Ordner</b> (den Ordner mit <code>index.html</code>). SingSchmiede speichert dann alles automatisch
+    in <code>daten/</code> und übernimmt die Lieder aus <code>lieder-privat/</code>.</p>
+  <p class="muted small">Ohne Datenordner bleibt alles nur im Browser dieses Rechners. Später geht es auch über den Knopf oben rechts.</p>
+  <div class="row end"><button id="dlgFolderLater">Später</button><button id="dlgFolderOk" class="primary">Ordner wählen</button></div>
+</dialog>
+
+<dialog id="dlgHelp" class="dlg wide">
+  <h2>Tasten und Hilfe</h2>
+  <table class="keys" id="keyTable"></table>
+  <p class="muted small">Die Tasten wirken auch in den Anzeige-Fenstern – ein Presenter (Bild↑/Bild↓, B) funktioniert also überall.<br>
+    <b>Live</b> (oben links) blendet alles aus, was das Programm verändern kann. Ausführliche Anleitung: <code>docs/BENUTZERHANDBUCH.md</code>.</p>
+  <div class="row end"><button onclick="this.closest('dialog').close()" class="primary">Schließen</button></div>
+</dialog>
+
 <script src="js/common.js" charset="utf-8"></script>
 <script src="js/lieder.js" charset="utf-8"></script>
 <script src="js/print.js" charset="utf-8"></script>
+<script src="js/folder.js" charset="utf-8"></script>
 <script src="js/backing.js" charset="utf-8"></script>
 <script src="js/control.js" charset="utf-8"></script>
 </body>

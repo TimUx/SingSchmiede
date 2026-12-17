@@ -26,6 +26,9 @@ Ohne Installation, ohne Internet, läuft unter **Windows und Linux** in **Chrome
 - **🎹 Begleitung / 🎶 Musik:** SingSchmiede spielt selbst – nur Akkorde oder das ganze Lied mit Melodie
   (über die Laptop-Lautsprecher oder ein MIDI-Keyboard).
 - **Liederbuch und Veranstaltungen** mit eigenem Programm, **Pausenbildschirm** mit Adventskranz und Programm.
+- **Datenordner auf dem USB-Stick:** alles wird automatisch im SingSchmiede-Ordner gespeichert und wandert mit
+  von Rechner zu Rechner; eigene Lieder aus `lieder-privat/` werden automatisch übernommen.
+- **Live-Modus**, der alles ausblendet, was das laufende Programm verändern kann, und **Rückgängig** nach dem Löschen.
 - **Liedhefte als PDF** für Sänger, Gitarre und Klavier.
 - **16 gemeinfreie Weihnachtslieder** mit Akkorden und Melodie sind dabei.
 - Lieder im offenen **ChordPro-Format**; „Akkorde über dem Text“ von Webseiten wird automatisch umgewandelt.
@@ -58,28 +61,31 @@ SingSchmiede ist eine reine HTML/JavaScript-Anwendung – es muss nichts install
 | Linux | `./start-linux.sh` ausführen – sucht Chrome, Chromium, Edge oder Brave |
 | beliebig | `index.html` in Chrome oder Edge öffnen |
 
-Alle Daten (Liederbuch, Veranstaltungen, Einstellungen) speichert der Browser lokal auf dem Rechner.
+Beim ersten Start fragt SingSchmiede nach einem **Datenordner**: den SingSchmiede-Ordner selbst wählen (z. B. auf dem
+USB-Stick). Liederbuch, Veranstaltungen und Einstellungen liegen dann in `daten/` und reisen mit dem Stick mit –
+samt täglicher Sicherung in `daten/sicherungen/`. Details im [Handbuch](docs/BENUTZERHANDBUCH.md#12-daten-und-sicherung).
 
-**Aktualisieren:** neue Version herunterladen bzw. `git pull` – die Daten im Browser bleiben erhalten.
-Zur Sicherheit vorher **Liederbuch → 💾 Sicherung speichern**.
+**Aktualisieren:** neue Version herunterladen bzw. `git pull` – `daten/` und `lieder-privat/` bleiben dabei unberührt.
+Beim ZIP die neuen Dateien über den alten Ordner kopieren.
 
 ## Quickstart
 
 In fünf Minuten zum ersten Mitsingen:
 
-1. **Starten** (siehe oben). Beim ersten Start sind die mitgelieferten Weihnachtslieder schon im Liederbuch.
-2. **Programm zusammenstellen:** im Tab **Programm** eine Veranstaltung anlegen (Name, Datum).
+1. **Starten** (siehe oben) und den SingSchmiede-Ordner als **Datenordner** wählen.
+   Beim ersten Start sind die mitgelieferten Weihnachtslieder schon im Liederbuch.
+2. **Programm zusammenstellen:** im Tab **Programm** mit **+** eine Veranstaltung anlegen und das Datum setzen.
    Im Tab **Liederbuch** Lieder mit **+** ins Programm setzen, die Reihenfolge per Ziehen ändern.
 3. **Bildschirme verbinden:** Beamer anschließen, in der Karte **Bildschirme** auf **„Bildschirme erkennen“** klicken,
    bei *Gesang* den Beamer wählen und **Öffnen**. Ebenso *Gitarre* bzw. *Klavier* auf dem Bühnenmonitor.
-   Im neuen Fenster einmal klicken, dann läuft es im Vollbild.
-4. **Lied starten:** Lied im Programm anklicken und **Leertaste** drücken – ein Takt wird eingezählt, dann läuft der Text.
-   Mit **+ / −** das Tempo anpassen, mit **← / →** Zeilen springen, mit **N** zum nächsten Lied.
+   Im neuen Fenster einmal klicken, dann läuft es im Vollbild. Oben im Steuerpult wird *Beamer* grün.
+4. **Lied starten:** oben links auf **● Live** schalten, Lied im Programm anklicken und **Leertaste** drücken – ein Takt wird eingezählt, dann läuft der Text.
+   Mit **+ / −** das Tempo anpassen, mit **← / →** Zeilen springen, mit **Nächstes Lied ▶** (oder **N**) weiter.
 5. **Pause:** **W** zeigt das Pausenbild mit dem Programm, **B** macht den Beamer schwarz.
 
 Ohne Band? Oben **🎶 Musik** einschalten (Taste **M**) – dann spielt SingSchmiede das Lied mit Melodie.
 
-Vor dem Abend: **📄 Liedheft (PDF)** für alle und **🎸 Gitarrenheft** bzw. **🎹 Klavierheft** für die Musiker drucken.
+Vor dem Abend: im Programm unter **PDF** das Liedheft (**📄 Text**) für alle und **🎸 Gitarre** bzw. **🎹 Klavier** für die Musiker drucken.
 
 ## Tastatur
 
@@ -94,6 +100,7 @@ Vor dem Abend: **📄 Liedheft (PDF)** für alle und **🎸 Gitarrenheft** bzw. 
 | W · B | Pausenbild · Beamer schwarz |
 | I · M | Begleitung (nur Akkorde) · Musik mit Melodie |
 | N · P | nächstes · voriges Lied im Programm |
+| F1 · ? | alle Tasten und Hilfe |
 
 ## Dokumentation
 
@@ -121,14 +128,15 @@ Akkorde stehen in eckigen Klammern vor der Silbe (`:4` = Dauer in Schlägen), di
 ist die Melodie. Die mitgelieferten Lieder in [`lieder/`](lieder/) sind gute Beispiele.
 
 **Urheberrecht:** Mitgeliefert werden nur gemeinfreie Lieder. Geschützte Texte (z. B. von Rolf Zuckowski) gehören
-in den Ordner `lieder-privat/` – er ist per `.gitignore` vom Repo ausgeschlossen – und werden über **Dateien laden**
-ins Liederbuch geholt. Die GEMA-Lizenz einer Veranstaltung erlaubt das Aufführen, nicht aber das Veröffentlichen der Liedtexte.
+in den Ordner `lieder-privat/` – er ist per `.gitignore` vom Repo ausgeschlossen. Mit verbundenem Datenordner landen
+sie automatisch im Liederbuch, sonst über **Dateien laden**. Die GEMA-Lizenz einer Veranstaltung erlaubt das Aufführen, nicht aber das Veröffentlichen der Liedtexte.
 
 ## Für Entwickler
 
 - Reines HTML/CSS/JavaScript ohne Build-Schritt und ohne Abhängigkeiten; klassische Skripte, damit alles auch über `file://` läuft.
 - `index.html` + `js/control.js`: Steuerpult · `view.html` + `js/view.js`: Anzeigefenster ·
-  `js/common.js`: Parser, Griffbilder, Noten · `js/backing.js`: Begleitung und Musik · `js/print.js`: PDF-Hefte.
+  `js/common.js`: Parser, Griffbilder, Noten · `js/backing.js`: Begleitung und Musik · `js/print.js`: PDF-Hefte ·
+  `js/folder.js`: Datenordner (File-System-Access-API).
 - Nach Änderungen an `lieder/*.cho` die eingebaute Liste neu erzeugen: `python3 tools/lieder-bundle.py`
 - `video/`: Skripte für das Erklärvideo (Aufnahme mit Playwright, Sprechertext).
 

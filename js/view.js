@@ -32,8 +32,8 @@
     if (ev.pos < 0) return -1;
     return started() ? ev.pos + 1 : ev.pos;
   }
-  send({ type: 'hello' });
-  setInterval(() => send({ type: song ? 'ping' : 'hello' }), 2000);
+  send({ type: 'hello', mode: MODE, preview: PREVIEW });
+  setInterval(() => send({ type: song ? 'ping' : 'hello', mode: MODE, preview: PREVIEW }), 2000);
 
   /* ---------- Vollbild & Tasten ---------- */
   function toggleFS() {
