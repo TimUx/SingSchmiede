@@ -40,12 +40,21 @@
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen().catch(() => {});
   }
+  // Auf einem gewählten Bildschirm geöffnet (fs=1): gleich ins Vollbild – klappt, wenn der Browser es erlaubt
+  // (Vollbild-Popups bzw. „Automatischer Vollbildmodus“). Sonst bleibt der Hinweis stehen, bis jemand klickt
+  // oder eine Taste drückt (auch der Presenter).
+  const WANT_FS = P.get('fs') === '1';
+  const enterFS = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); };
   if (!PREVIEW) {
     document.addEventListener('click', toggleFS);
     const hint = $('fsHint');
     hint.classList.add('on');
-    setTimeout(() => hint.classList.remove('on'), 6000);
-    document.addEventListener('fullscreenchange', () => hint.classList.remove('on'));
+    if (WANT_FS) {
+      hint.classList.add('big');
+      enterFS();
+      document.addEventListener('keydown', enterFS, { capture: true });
+    } else setTimeout(() => hint.classList.remove('on'), 6000);
+    document.addEventListener('fullscreenchange', () => hint.classList.toggle('on', WANT_FS && !document.fullscreenElement));
     let mt = null;
     document.addEventListener('mousemove', () => {
       document.body.classList.remove('nocursor');
@@ -55,7 +64,7 @@
   }
   document.addEventListener('keydown', e => {
     if (e.key === 'F11') return;
-    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey) { toggleFS(); e.preventDefault(); return; }
+    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey) { if (!(WANT_FS && !document.fullscreenElement)) toggleFS(); e.preventDefault(); return; }
     send({ type: 'key', key: e.key, ctrl: e.ctrlKey, alt: e.altKey, meta: e.metaKey });
     if (e.key === ' ' || e.key.startsWith('Arrow') || e.key.startsWith('Page')) e.preventDefault();
   });

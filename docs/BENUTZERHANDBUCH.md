@@ -94,6 +94,15 @@ Für Sänger und Musiker gibt es fertige PDF-Hefte – siehe [Kapitel 9](#9-lied
 Ohne Bildschirmerkennung: Fenster öffnen, auf den Bildschirm ziehen, klicken.
 Das Steuerpult-Fenster sichtbar lassen (nicht minimieren), es ist die Uhr.
 
+Die Wahl der Bildschirme merkt sich SingSchmiede. Wurde der Zugriff einmal erlaubt, erkennt das Steuerpult die
+Bildschirme beim nächsten Start von selbst.
+
+Ein Fenster auf einem gewählten Bildschirm öffnet sich über den ganzen Bildschirm und schaltet – wo der Browser es
+zulässt – direkt in den Vollbildmodus. Lässt der Browser das nicht zu, steht groß „Klicken oder F → Vollbild“ auf
+der Anzeige: ein Klick, ein Tastendruck oder ein Druck auf den Presenter genügt. Wer auch diesen Schritt sparen will,
+erlaubt in Chrome bzw. Edge unter *Einstellungen → Datenschutz und Sicherheit → Website-Einstellungen →
+Zusätzliche Berechtigungen → Automatischer Vollbildmodus* die Seite von SingSchmiede.
+
 **Tipps**
 
 - Ein **Presenter** (Funk-Fernbedienung für Präsentationen) schaltet mit *Weiter/Zurück* die Zeilen –
@@ -355,6 +364,10 @@ Das Steuerpult ist die Uhr. Fenster nicht minimieren und nicht komplett verdecke
 Die Bildschirmzuordnung gibt es nur in Chrome, Chromium und Edge. Den Beamer in den Anzeige-Einstellungen
 als *erweiterten* Desktop einrichten (nicht duplizieren). Notfalls Fenster per Hand auf den Bildschirm ziehen
 und mit `F` auf Vollbild schalten.
+
+**Die Veranstaltung ist nach dem Neustart leer.**
+Das war ein Fehler bis Dezember 2026: Beim allerersten Start wurde das Liederbuch nicht gespeichert, die Lieder
+bekamen bei jedem Start neue IDs. Behoben – die Lieder einmal neu ins Programm setzen, danach bleiben sie.
 
 **Es kommt kein Ton.**
 Browser brauchen einen Klick oder Tastendruck, bevor sie Ton abspielen dürfen – einmal ins Steuerpult klicken.

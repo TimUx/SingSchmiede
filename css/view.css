@@ -22,6 +22,8 @@ body.mode-instr .countin { font-size: 22vh; background: rgba(0, 0, 0, .45); alig
   font-size: 15px; opacity: 0; transition: opacity .6s; pointer-events: none; z-index: 50;
 }
 .fs-hint.on { opacity: 1; }
+.fs-hint.big { bottom: auto; right: auto; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 2.4vw;
+  padding: 1em 1.6em; background: rgba(30, 32, 38, .92); color: #fff; border: 2px solid #ffd43b; }
 body.preview .fs-hint { display: none; }
 
 /* ---------- Gesang (Beamer) ---------- */

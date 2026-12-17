@@ -18,8 +18,11 @@
     const old = LS.get('songs', null) || [BT.EXAMPLE_SONG, ...(window.BT_LIEDER || [])];
     LIB = old.map(src => ({ id: uid(), src }));
     if (!Array.isArray(EVENTS) || !EVENTS.length) EVENTS = [{ id: uid(), name: 'Meine Veranstaltung', date: '', items: LS.get('songs', null) ? LIB.map(x => x.id) : [LIB[0].id] }];
+    // sofort speichern – sonst bekämen die Lieder beim nächsten Start neue IDs und Programme verlören ihre Lieder
+    LS.set('lib', LIB);
+    LS.set('events', EVENTS);
   }
-  if (!Array.isArray(EVENTS) || !EVENTS.length) EVENTS = [{ id: uid(), name: 'Meine Veranstaltung', date: '', items: [] }];
+  if (!Array.isArray(EVENTS) || !EVENTS.length) { EVENTS = [{ id: uid(), name: 'Meine Veranstaltung', date: '', items: [] }]; LS.set('events', EVENTS); }
   const libGet = id => LIB.find(x => x.id === id);
   function cleanEvents() {
     for (const ev of EVENTS) ev.items = ev.items.filter(id => libGet(id));
@@ -796,28 +799,40 @@
     ['Leertaste', 'Start / Pause'], ['→ / Bild↓', 'Nächste Zeile'], ['← / Bild↑', 'Zeile zurück'],
     ['↓ / ↑', 'Abschnitt vor / zurück'], ['1 – 9', 'Abschnitt direkt'], ['R', 'Zeile neu'], ['Pos1', 'Zum Anfang'],
     ['+ / −', 'Tempo'], ['T', 'Tap-Tempo'], ['L', 'Abschnitt wiederholen'], ['B', 'Beamer schwarz'],
-    ['W', 'Pausenbild'], ['E / K', 'Einzählen / Klick beim Einzählen'], ['I', 'Begleitung an/aus'],
+    ['W', 'Pausenbild'], ['E / K', 'Einzählen / Klick beim Einzählen'], ['I', 'Begleitung an/aus'], ['M', 'Musik an/aus'],
     ['N / P', 'Nächstes / voriges Lied']
   ].map(([k, v]) => `<tr><td><kbd>${k}</kbd></td><td>${v}</td></tr>`).join('');
 
   /* ---------- Bildschirme ---------- */
   let screenList = null;
   const wins = {};
+  const SCR_SEL = { sing: '#scrSing', guitar: '#scrGuitar', piano: '#scrPiano' };
+  const scrKey = s => `${s.label || ''}|${s.left},${s.top},${s.width}x${s.height}`;
+  const scrSaved = LS.get('screens', {});   // gewählter Bildschirm je Ansicht, über Neustarts hinweg
   function fillScreens() {
     const opts = '<option value="">Normales Fenster</option>' + (screenList || []).map((s, i) =>
       `<option value="${i}">${esc(s.label || 'Bildschirm ' + (i + 1))} – ${s.width}×${s.height}${s.isPrimary ? ' (Haupt)' : ''}</option>`
     ).join('');
     const others = (screenList || []).map((s, i) => (s.isPrimary ? -1 : i)).filter(i => i >= 0);
-    [['#scrSing', 0], ['#scrGuitar', 1], ['#scrPiano', 2]].forEach(([id, n]) => {
+    Object.entries(SCR_SEL).forEach(([mode, id], n) => {
       const sel = $(id), prev = sel.value;
       sel.innerHTML = opts;
-      sel.value = prev && screenList && screenList[+prev] ? prev : (others[n] != null ? String(others[n]) : '');
+      if (!screenList) { sel.value = ''; return; }
+      const saved = scrSaved[mode];
+      const si = saved === '' ? -2 : screenList.findIndex(x => scrKey(x) === saved);
+      sel.value = si === -2 ? '' : si >= 0 ? String(si)
+        : prev && screenList[+prev] ? prev : (others[n] != null ? String(others[n]) : '');
     });
   }
+  Object.entries(SCR_SEL).forEach(([mode, id]) => $(id).addEventListener('change', e => {
+    const s = screenList && screenList[+e.target.value];
+    scrSaved[mode] = e.target.value === '' || !s ? '' : scrKey(s);
+    LS.set('screens', scrSaved);
+  }));
   fillScreens();
-  $('#btnScreens').onclick = async () => {
+  async function detectScreens(quiet) {
     if (!('getScreenDetails' in window)) {
-      alert('Dieser Browser kann Bildschirme nicht automatisch zuordnen (Chrome oder Edge nötig).\nFenster einfach auf den Bildschirm ziehen und dort klicken → Vollbild.');
+      if (!quiet) alert('Dieser Browser kann Bildschirme nicht automatisch zuordnen (Chrome oder Edge nötig).\nFenster einfach auf den Bildschirm ziehen und dort klicken → Vollbild.');
       return;
     }
     try {
@@ -826,19 +841,27 @@
       d.addEventListener('screenschange', () => { screenList = d.screens; fillScreens(); });
       fillScreens();
     } catch (e) {
-      alert('Zugriff auf die Bildschirm-Anordnung wurde nicht erlaubt.');
+      if (!quiet) alert('Zugriff auf die Bildschirm-Anordnung wurde nicht erlaubt.\nIn der Adresszeile auf das Symbol links klicken und „Fensterverwaltung“ erlauben.');
     }
-  };
+  }
+  $('#btnScreens').onclick = () => detectScreens(false);
+  // Wurde der Zugriff schon einmal erlaubt, die Bildschirme beim Start gleich wieder erkennen
+  if (navigator.permissions && 'getScreenDetails' in window) {
+    navigator.permissions.query({ name: 'window-management' })
+      .then(p => { if (p.state === 'granted') detectScreens(true); })
+      .catch(() => {});
+  }
   function openView(mode) {
-    const sel = $({ sing: '#scrSing', guitar: '#scrGuitar', piano: '#scrPiano' }[mode]).value;
-    let f = 'popup=yes';
-    if (sel !== '' && screenList && screenList[+sel]) {
-      const s = screenList[+sel];
-      f += `,left=${s.availLeft},top=${s.availTop},width=${s.availWidth},height=${s.availHeight}`;
-    } else f += ',width=1280,height=720';
+    const sel = $(SCR_SEL[mode]).value;
+    const s = sel !== '' && screenList ? screenList[+sel] : null;
+    // Auf einem gewählten Bildschirm: Fenster über den ganzen Bildschirm und – wo der Browser es kann – direkt
+    // im Vollbild öffnen. Sonst schaltet die Anzeige selbst um bzw. beim ersten Klick/Tastendruck.
+    const f = s ? `popup,fullscreen,left=${s.left},top=${s.top},width=${s.width},height=${s.height}`
+      : 'popup=yes,width=1280,height=720';
     if (wins[mode] && !wins[mode].closed) wins[mode].close();
-    const w = window.open('view.html?mode=' + mode, 'bt_' + mode, f);
+    const w = window.open('view.html?mode=' + mode + (s ? '&fs=1' : ''), 'bt_' + mode, f);
     if (!w) { alert('Das Fenster wurde blockiert – bitte Popups für diese Seite erlauben.'); return; }
+    if (s) { try { w.moveTo(s.left, s.top); w.resizeTo(s.width, s.height); } catch (e) { /* egal */ } }
     wins[mode] = w;
     targets.add(w);
   }
