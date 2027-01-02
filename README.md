@@ -138,6 +138,7 @@ sie automatisch im Liederbuch, sonst über **Dateien laden**. Die GEMA-Lizenz ei
   `js/common.js`: Parser, Griffbilder, Noten · `js/backing.js`: Begleitung und Musik · `js/print.js`: PDF-Hefte ·
   `js/folder.js`: Datenordner (File-System-Access-API).
 - Nach Änderungen an `lieder/*.cho` die eingebaute Liste neu erzeugen: `python3 tools/lieder-bundle.py`
+- `tests/`: automatische Prüfungen, die auch in der CI laufen; die Befehle stehen in [AGENTS.md](AGENTS.md#prüfen).
 - `video/`: Skripte für das Erklärvideo (Aufnahme mit Playwright, Sprechertext).
 
 ## Lizenz
