@@ -5,8 +5,10 @@ und im [Benutzerhandbuch](docs/BENUTZERHANDBUCH.md).
 
 ## Überblick
 
-- Reines HTML/CSS/JavaScript ohne Build-Schritt, Paketmanager oder Abhängigkeiten. Es gibt keine automatischen
-  Tests und keine CI.
+- Die App ist reines HTML/CSS/JavaScript ohne Build-Schritt, Paketmanager oder Abhängigkeiten.
+- `tests/unit/`: Tests für `js/common.js` und alle `lieder/*.cho`, nur mit Node-Bordmitteln. `tests/browser/`:
+  Browser-Smoke-Test mit Playwright; nur dort gibt es eine `package.json`.
+- `.github/workflows/ci.yml` führt alle Prüfungen für PRs und Pushes auf `main` aus.
 - `index.html` + `js/control.js`: Steuerpult. `view.html` + `js/view.js`: Anzeigefenster
   (`?mode=sing`, `guitar` oder `piano`). Beide nutzen `js/common.js` (Parser, Griffbilder, Noten).
 - `js/backing.js`: Begleitung und Musik. `js/print.js`: PDF-Hefte. `js/folder.js`: Datenordner
@@ -21,16 +23,33 @@ und im [Benutzerhandbuch](docs/BENUTZERHANDBUCH.md).
 
 ## Prüfen
 
+Node ab Version 22 und Python 3 genügen, für den Browser-Test zusätzlich Chromium.
+
 ```bash
-# Syntax aller Skripte
-for f in js/*.js video/*.js; do node --check "$f" || exit 1; done
+# Syntax aller Skripte (ShellCheck nur, wenn installiert; die CI prüft es immer)
+for f in js/*.js video/*.js tests/unit/*.js tests/browser/*.js; do node --check "$f" || echo "FEHLER: $f"; done
 bash -n start-linux.sh
+shellcheck start-linux.sh
+python3 -m py_compile tools/*.py video/*.py
 
 # Nach Änderungen an lieder/*.cho: Bundle neu erzeugen und js/lieder.js mit einchecken
 python3 tools/lieder-bundle.py
+
+# Tests für js/common.js und die Lieder
+node --test tests/unit/*.test.js
+
+# Browser-Smoke-Test
+cd tests/browser
+npm ci
+npx playwright install --only-shell chromium
+npm test
 ```
 
-Danach die betroffenen Ansichten im Browser öffnen und die Konsole auf Fehler prüfen: das Steuerpult und,
+Mit einem vorhandenen Browser entfällt der Download: `CHROMIUM=/usr/bin/chromium npm test`.
+
+Der Smoke-Test öffnet Steuerpult und alle drei Anzeigen mit einem Lied und schlägt bei Konsolenfehlern,
+Ausnahmen und Internet-Anfragen fehl. Ton, MIDI, Datenordner, PDF-Druck und mehrere Bildschirme prüft er nicht.
+Bei sichtbaren Änderungen die betroffenen Ansichten zusätzlich selbst im Browser ansehen: das Steuerpult und,
 bei Änderungen an `js/common.js` oder `js/view.js`, alle drei Anzeigen.
 
 ## Review guidelines

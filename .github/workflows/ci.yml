@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pruefen:
+    name: Syntax, Liederbundle, Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: JavaScript-Syntax
+        if: ${{ !cancelled() }}
+        run: |
+          rc=0
+          for f in js/*.js video/*.js tests/unit/*.js tests/browser/*.js; do node --check "$f" || rc=1; done
+          exit $rc
+      - name: Shell-Syntax und ShellCheck
+        if: ${{ !cancelled() }}
+        run: |
+          bash -n start-linux.sh
+          shellcheck start-linux.sh
+      - name: Python-Syntax
+        if: ${{ !cancelled() }}
+        run: python3 -m py_compile tools/*.py video/*.py
+      - name: js/lieder.js passt zu lieder/*.cho
+        if: ${{ !cancelled() }}
+        run: |
+          python3 tools/lieder-bundle.py
+          if ! git diff --exit-code --stat -- js/lieder.js; then
+            echo "::error file=js/lieder.js::Nicht aktuell. Bitte python3 tools/lieder-bundle.py ausführen und js/lieder.js einchecken."
+            exit 1
+          fi
+      - name: Tests für js/common.js
+        if: ${{ !cancelled() }}
+        run: node --test tests/unit/*.test.js
+
+  browser:
+    name: Browser-Smoke-Test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tests/browser
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests/browser/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm test

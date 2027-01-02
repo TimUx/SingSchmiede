@@ -1,0 +1,7 @@
+{
+  "name": "singschmiede-browsertest",
+  "private": true,
+  "description": "Nur für den Browser-Test; die App selbst hat keine Abhängigkeiten.",
+  "scripts": { "test": "node --test smoke.test.js" },
+  "devDependencies": { "playwright": "1.66.1" }
+}
