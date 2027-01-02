@@ -68,5 +68,6 @@ jobs:
           cache: npm
           cache-dependency-path: tests/browser/package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
+      # Ohne --with-deps: Die Bibliotheken bringt der Runner mit, apt ist langsam und störanfällig.
+      - run: npx playwright install --only-shell chromium
       - run: npm test
