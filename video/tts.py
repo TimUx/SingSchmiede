@@ -43,3 +43,4 @@ for i, s in enumerate(segs, 1):
         sys.exit(f'{i:02d} FEHLER {e.code}: {e.read().decode(errors="replace")[:400]}')
     open(path, 'wb').write(data)
     print(f'{i:02d} ok ({len(s)} Zeichen, {len(data)//1024} KB)')
+def

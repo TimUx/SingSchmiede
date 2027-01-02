@@ -7,3 +7,4 @@ for b in google-chrome google-chrome-stable chromium chromium-browser microsoft-
 done
 echo "Kein Chrome/Chromium/Edge gefunden – öffne im Standardbrowser (MIDI evtl. nicht verfügbar)."
 xdg-open "$URL"
+echo $UNQUOTED

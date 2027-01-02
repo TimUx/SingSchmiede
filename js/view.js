@@ -447,3 +447,4 @@
     ctx.globalAlpha = 1;
   }
 })();
+}
